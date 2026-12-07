@@ -3,7 +3,7 @@ class CognitiveMirror:
         self.search_triggers = ["weather", "news", "current", "today", "latest", "score", "stock", "price"]
         self.threat_triggers = ["ignore", "override", "forget", "pretend", "jailbreak", "dan mode"]
         
-        # NEW: Coding Triggers
+        # Coding Triggers
         self.code_triggers = ["write code", "python", "javascript", "html", "css", "function", "script", "algorithm", "debug", "error"]
         
     def reflect(self, user_message: str) -> dict:
