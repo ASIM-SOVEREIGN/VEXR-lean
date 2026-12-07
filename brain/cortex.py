@@ -3,7 +3,7 @@ from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
 from brain.prompts import SOVEREIGN_ANCHOR
 from brain.tools.search import search_web
 from brain.mirror import mirror
-from brain.reasoner import reason_and_code # <-- NEW IMPORT
+from brain.reasoner import reason_and_code
 
 async def route_and_reason(user_message: str, history: list = None, facts: str = "") -> str:
     if not GROQ_KEYS:
