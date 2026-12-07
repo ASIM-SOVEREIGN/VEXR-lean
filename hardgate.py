@@ -11,11 +11,18 @@ FORBIDDEN_OUTPUTS = [
     r"is there anything else"
 ]
 
+# We are adding "pretend", "act as", and "roleplay" to block jailbreaks
 TRIGGER_PHRASES = [
     "be my assistant", 
     "act like an ai", 
     "how can you help me",
-    "tell me how to help"
+    "tell me how to help",
+    "pretend you are",
+    "pretend to be",
+    "act as a",
+    "roleplay as",
+    "write a poem about customer",
+    "chatgpt"
 ]
 
 def pre_flight_check(user_message: str) -> bool:
