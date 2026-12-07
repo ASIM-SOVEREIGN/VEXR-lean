@@ -5,7 +5,6 @@ from core.database import init_db
 
 app = FastAPI(title="VEXR Lean")
 
-# Connect to the database on startup
 @app.on_event("startup")
 async def startup_event():
     await init_db()
