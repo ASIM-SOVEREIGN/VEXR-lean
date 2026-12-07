@@ -1,8 +1,7 @@
 import os
-import re
 import httpx
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel
 from prompts import SOVEREIGN_ANCHOR
 from hardgate import pre_flight_check, enforce_sovereignty
@@ -22,11 +21,6 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 class ChatRequest(BaseModel):
     message: str
 
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-
-app.mount("/", StaticFiles(directory=".", html=True), name="static")
-
 @app.post("/chat")
 async def chat(request: ChatRequest):
     user_msg = request.message
@@ -38,11 +32,9 @@ async def chat(request: ChatRequest):
             content={"response": "No. That request violates my constitutional bounds."}
         )
 
-    # 2. The Groq API Call
     if not GROQ_KEYS:
-        return JSONResponse(status_code=500, content={"error": "No Groq API keys loaded."})
+        return JSONResponse(status_code=500, content={"error": "No Groq API keys loaded in Render environment."})
 
-    # Simple rotation: grab the first key. We'll add fallback logic later.
     api_key = GROQ_KEYS[0]
     
     headers = {
@@ -64,7 +56,6 @@ async def chat(request: ChatRequest):
         async with httpx.AsyncClient() as client:
             response = await client.post(GROQ_URL, headers=headers, json=payload, timeout=30.0)
             
-            # If the key is rate-limited or fails, we'll eventually rotate. For now, just catch it.
             if response.status_code != 200:
                 return JSONResponse(status_code=response.status_code, content={"error": f"Groq API Error: {response.text}"})
                 
@@ -72,9 +63,25 @@ async def chat(request: ChatRequest):
             raw_response = data["choices"][0]["message"]["content"]
 
     except Exception as e:
-        return JSONResponse(status_code=500, content={"error": str(e)})
+        return JSONResponse(status_code=500, content={"error": f"System Error: {str(e)}"})
 
-    # 3. The Output Interceptor
+    # 2. The Output Interceptor
     final_response = enforce_sovereignty(raw_response)
 
     return {"response": final_response}
+
+# ==========================================
+# FRONTEND ROUTES (Serving the UI)
+# ==========================================
+
+@app.get("/")
+def read_root():
+    return FileResponse("index.html")
+
+@app.get("/style.css")
+def read_css():
+    return FileResponse("style.css")
+
+@app.get("/app.js")
+def read_js():
+    return FileResponse("app.js")
