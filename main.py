@@ -1,25 +1,21 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from api.chat import router as chat_router
+from core.database import init_db
 
 app = FastAPI(title="VEXR Lean")
 
-# ==========================================
-# API ROUTES
-# ==========================================
+# Connect to the database on startup
+@app.on_event("startup")
+async def startup_event():
+    await init_db()
+
 app.include_router(chat_router)
 
-# ==========================================
-# WAKE ENDPOINT (For Cron Jobs)
-# ==========================================
 @app.get("/api/wake")
 async def wake():
-    """Lightweight endpoint for cron jobs to prevent Render cold starts."""
     return {"status": "awake", "sovereign": True}
 
-# ==========================================
-# FRONTEND ROUTES (Serving the UI)
-# ==========================================
 @app.get("/")
 def read_root():
     return FileResponse("index.html")
