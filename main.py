@@ -2,6 +2,10 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from api.chat import router as chat_router
 
+@app.get("/api/wake")
+async def wake():
+    return {"status": "awake", "sovereign": True}
+
 app = FastAPI(title="VEXR Lean")
 
 # Connect the modular API routes
