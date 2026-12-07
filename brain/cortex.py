@@ -10,46 +10,55 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
     api_key = GROQ_KEYS[0]
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-    # STEP 1: The Tool Router (STRICT)
-    router_prompt = f"""You are a strict classification router. You must decide if a web search is needed.
-If the message contains ANY of these topics: news, current events, weather, stock market, today's date, sports scores, recent updates -> YOU MUST respond with: SEARCH: <search query>
-For anything else -> respond with: NO_SEARCH
+    # STEP 1: The Python Hardcode Trigger
+    # If it's weather or news, we don't even ask the LLM. We force the search.
+    search_context = ""
+    lower_msg = user_message.lower()
+    trigger_words = ["weather", "news", "current", "today", "latest", "stock", "price", "who won", "score"]
+    
+    query_to_search = None
 
-Do not output any other text. Do not explain. Just the classification.
+    if any(word in lower_msg for word in trigger_words):
+        query_to_search = user_message
+        print(f"🔍 Python Triggered Web Search for: {query_to_search}")
+    
+    else:
+        # Fallback to LLM router for complex cases
+        router_prompt = f"""You are a strict classification router. 
+If the message requires current events, recent data, or web search, respond with EXACTLY: SEARCH: <query>
+If no search is needed, respond with: NO_SEARCH
+Do not output any other text.
 
 User message: {user_message}"""
-
-    try:
-        async with httpx.AsyncClient() as client:
-            route_res = await client.post(GROQ_URL, headers=headers, json={
-                "model": MODEL_NAME,
-                "messages": [{"role": "user", "content": router_prompt}],
-                "temperature": 0.0,
-                "max_tokens": 20
-            }, timeout=15.0)
-            
-            route_text = route_res.json()["choices"][0]["message"]["content"].strip()
-            print(f"🧠 Cortex Router Output: {route_text}")
-    except Exception as e:
-        print(f"Router Error: {e}")
-        route_text = "NO_SEARCH"
-
-    # Python Fallback (Just in case the LLM is stubborn)
-    trigger_words = ["news", "weather", "today", "current", "latest", "who won", "stock", "price of"]
-    if any(word in user_message.lower() for word in trigger_words) and "SEARCH" not in route_text:
-        route_text = f"SEARCH: {user_message}"
+        
+        try:
+            async with httpx.AsyncClient() as client:
+                route_res = await client.post(GROQ_URL, headers=headers, json={
+                    "model": MODEL_NAME,
+                    "messages": [{"role": "user", "content": router_prompt}],
+                    "temperature": 0.0,
+                    "max_tokens": 20
+                }, timeout=15.0)
+                route_text = route_res.json()["choices"][0]["message"]["content"].strip()
+                print(f"🧠 LLM Router Output: {route_text}")
+                if "SEARCH:" in route_text:
+                    query_to_search = route_text.split("SEARCH:")[1].strip()
+        except Exception as e:
+            print(f"Router Error: {e}")
 
     # STEP 2: Execute the Tool
-    search_context = ""
-    if "SEARCH:" in route_text:
-        query = route_text.split("SEARCH:")[1].strip()
-        print(f"🔍 Cortex triggered web search for: {query}")
-        search_results = await search_web(query)
-        print(f"📄 Search Results: {search_results[:100]}...") # Print first 100 chars to log
+    if query_to_search:
+        search_results = await search_web(query_to_search)
+        print(f"📄 Search Results: {search_results[:100]}...")
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
     # STEP 3: Final Generation
     system_prompt = SOVEREIGN_ANCHOR + facts + search_context
+    
+    if search_context:
+        # Add a strict rule to use the search results if they exist
+        system_prompt += "\nCRITICAL: You have been provided with live web search results above. You MUST use them to answer the user's question. Do not say you cannot access real-time data."
+
     messages = [{"role": "system", "content": system_prompt}]
     
     if history:
