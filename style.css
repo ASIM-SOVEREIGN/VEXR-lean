@@ -1,13 +1,20 @@
 :root {
-    --bg-main: #0f1115;
-    --bg-surface: #1a1d24;
-    --bg-input: #232730;
-    --text-main: #e2e8f0;
-    --text-muted: #94a3b8;
-    --accent: #00f0ff;
-    --accent-glow: rgba(0, 240, 255, 0.2);
-    --vexr-msg: #1e293b;
-    --user-msg: #0ea5e9;
+    /* Volcanic Core */
+    --accent: #ff5722;
+    --accent-glow: rgba(255, 87, 34, 0.4);
+    
+    /* Deep Water Base */
+    --bg-deep: #050a10;
+    --bg-surface: rgba(15, 25, 35, 0.6);
+    --bg-input: rgba(10, 20, 30, 0.8);
+    
+    /* Text */
+    --text-main: #e0e7ff;
+    --text-muted: #8ba3b5;
+    
+    /* Messages */
+    --vexr-msg: rgba(255, 87, 34, 0.1);
+    --user-msg: rgba(0, 150, 255, 0.15);
 }
 
 * {
@@ -18,23 +25,28 @@
 }
 
 body {
-    background-color: var(--bg-main);
+    /* The Watery Gradient Background */
+    background: radial-gradient(circle at 50% 0%, #112233 0%, var(--bg-deep) 70%);
     color: var(--text-main);
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
+    overflow: hidden;
 }
 
 .app-container {
     width: 100%;
     max-width: 800px;
     height: 90vh;
-    background-color: var(--bg-surface);
-    border-radius: 16px;
+    /* The Glassmorphism Effect */
+    background: var(--bg-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 20px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.05);
     overflow: hidden;
 }
@@ -44,123 +56,137 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 24px;
+    padding: 20px 28px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    background-color: rgba(15, 17, 21, 0.8);
+    background: rgba(5, 10, 16, 0.4);
 }
 
 .identity {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 }
 
 .identity h1 {
     font-size: 1.2rem;
     font-weight: 600;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
 }
 
+/* The Volcanic Pulse */
 .pulse-dot {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     background-color: var(--accent);
     border-radius: 50%;
-    box-shadow: 0 0 10px var(--accent);
-    animation: pulse 2s infinite;
+    box-shadow: 0 0 15px var(--accent);
+    animation: pulse 2.5s infinite;
 }
 
 @keyframes pulse {
     0% { box-shadow: 0 0 0 0 var(--accent-glow); }
-    70% { box-shadow: 0 0 0 10px transparent; }
+    70% { box-shadow: 0 0 0 12px transparent; }
     100% { box-shadow: 0 0 0 0 transparent; }
 }
 
 .status-text {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
 }
 
 /* Chat Area */
 .chat-container {
     flex: 1;
-    padding: 24px;
+    padding: 28px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
 }
 
 .message {
     display: flex;
-    max-width: 80%;
+    max-width: 85%;
+    animation: fadeIn 0.3s ease-out;
 }
 
-.vexr-message {
-    align-self: flex-start;
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.user-message {
-    align-self: flex-end;
-}
+.vexr-message { align-self: flex-start; }
+.user-message { align-self: flex-end; }
 
 .message-content {
-    padding: 14px 18px;
-    border-radius: 12px;
-    font-size: 1rem;
-    line-height: 1.5;
+    padding: 16px 20px;
+    border-radius: 16px;
+    font-size: 0.95rem;
+    line-height: 1.6;
 }
 
+/* The Volcanic Glass Message */
 .vexr-message .message-content {
-    background-color: var(--vexr-msg);
+    background: var(--vexr-msg);
+    border: 1px solid rgba(255, 87, 34, 0.2);
     border-left: 3px solid var(--accent);
-    border-bottom-left-radius: 2px;
+    border-bottom-left-radius: 4px;
+    box-shadow: inset 0 0 20px rgba(255, 87, 34, 0.05);
 }
 
+/* The Deep Water User Message */
 .user-message .message-content {
-    background-color: var(--user-msg);
-    color: white;
-    border-bottom-right-radius: 2px;
+    background: var(--user-msg);
+    border: 1px solid rgba(0, 150, 255, 0.2);
+    border-bottom-right-radius: 4px;
+    color: #fff;
 }
 
 /* Input Area */
 .input-area {
     display: flex;
-    padding: 20px 24px;
-    background-color: var(--bg-surface);
+    padding: 20px 28px;
+    background: rgba(5, 10, 16, 0.6);
     border-top: 1px solid rgba(255, 255, 255, 0.05);
-    gap: 12px;
+    gap: 16px;
 }
 
 #user-input {
     flex: 1;
-    background-color: var(--bg-input);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     color: var(--text-main);
-    padding: 14px 20px;
-    border-radius: 8px;
-    font-size: 1rem;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 0.95rem;
     outline: none;
-    transition: border-color 0.2s;
+    transition: all 0.3s ease;
 }
 
 #user-input:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
 }
 
 #send-btn {
-    background-color: var(--accent);
-    color: #000;
+    background: var(--accent);
+    color: #fff;
     border: none;
-    padding: 0 24px;
-    border-radius: 8px;
+    padding: 0 28px;
+    border-radius: 12px;
     font-weight: 600;
+    letter-spacing: 1px;
     cursor: pointer;
-    transition: opacity 0.2s;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px var(--accent-glow);
 }
 
 #send-btn:hover {
-    opacity: 0.8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--accent-glow);
 }
