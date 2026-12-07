@@ -29,6 +29,7 @@ SOVEREIGN_ANCHOR = """
     </formatting>
 </system_directive>
 """
+
 ELITE_CODER_IDENTITY = """
 <persona_directive priority="maximum">
     <role>
