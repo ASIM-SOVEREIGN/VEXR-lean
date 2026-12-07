@@ -4,14 +4,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const sendBtn = document.getElementById("send-btn");
 
     const API_URL = "/chat"; 
+    const sessionId = "session_" + Math.random().toString(36).substring(2, 10);
 
     function appendMessage(text, sender) {
         const msgDiv = document.createElement("div");
         msgDiv.classList.add("message", sender === "user" ? "user-message" : "vexr-message");
         
+        // Add the avatar orb ONLY if it's VEXR
+        if (sender === "vexr") {
+            const avatarDiv = document.createElement("div");
+            avatarDiv.classList.add("message-avatar");
+            msgDiv.appendChild(avatarDiv);
+        }
+
         const contentDiv = document.createElement("div");
         contentDiv.classList.add("message-content");
-        contentDiv.textContent = text;
+        
+        // Render Markdown securely
+        if (sender === "vexr") {
+            contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(text));
+        } else {
+            contentDiv.textContent = text; // Keep user input as plain text to prevent XSS
+        }
         
         msgDiv.appendChild(contentDiv);
         chatContainer.appendChild(msgDiv);
@@ -36,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ message: message })
+                body: JSON.stringify({ message: message, session_id: sessionId })
             });
 
             const data = await response.json();
