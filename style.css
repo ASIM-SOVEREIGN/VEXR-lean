@@ -1,53 +1,75 @@
 :root {
-    /* Volcanic Core */
-    --accent: #ff5722;
-    --accent-glow: rgba(255, 87, 34, 0.4);
+    /* Deep Ocean & Obsidian */
+    --bg-deep: #020408;
+    --bg-surface: rgba(10, 15, 25, 0.7);
     
-    /* Deep Water Base */
-    --bg-deep: #050a10;
-    --bg-surface: rgba(15, 25, 35, 0.6);
-    --bg-input: rgba(10, 20, 30, 0.8);
+    /* Volcanic Core */
+    --accent: #ff3c00;
+    --accent-glow: rgba(255, 60, 0, 0.6);
+    --accent-hover: #ff5722;
+    
+    /* Glass & Borders */
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-inner: rgba(255, 255, 255, 0.03);
     
     /* Text */
-    --text-main: #e0e7ff;
-    --text-muted: #8ba3b5;
-    
-    /* Messages */
-    --vexr-msg: rgba(255, 87, 34, 0.1);
-    --user-msg: rgba(0, 150, 255, 0.15);
+    --text-main: #f0f4f8;
+    --text-muted: #7a8f9f;
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-    /* The Watery Gradient Background */
-    background: radial-gradient(circle at 50% 0%, #112233 0%, var(--bg-deep) 70%);
+    background-color: var(--bg-deep);
     color: var(--text-main);
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     overflow: hidden;
+    position: relative;
+}
+
+/* The Volcanic Halo behind the app */
+.glow-halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+    filter: blur(80px);
+    z-index: 0;
+    opacity: 0.6;
+    animation: pulseHalo 8s ease-in-out infinite alternate;
+}
+
+@keyframes pulseHalo {
+    0% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
+    100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
 }
 
 .app-container {
     width: 100%;
-    max-width: 800px;
-    height: 90vh;
-    /* The Glassmorphism Effect */
+    max-width: 850px;
+    height: 85vh;
     background: var(--bg-surface);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-radius: 20px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 24px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 
+        0 30px 60px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 var(--glass-inner);
+    border: 1px solid var(--glass-border);
+    z-index: 1;
     overflow: hidden;
 }
 
@@ -56,130 +78,151 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 28px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    background: rgba(5, 10, 16, 0.4);
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.2);
 }
 
 .identity {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 
 .identity h1 {
     font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: 3px;
+    font-weight: 700;
+    letter-spacing: 4px;
     text-transform: uppercase;
+    text-shadow: 0 0 10px var(--accent-glow);
 }
 
-/* The Volcanic Pulse */
-.pulse-dot {
-    width: 12px;
-    height: 12px;
-    background-color: var(--accent);
+/* 3D VEXR Orb */
+.vexr-orb {
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
     border-radius: 50%;
-    box-shadow: 0 0 15px var(--accent);
-    animation: pulse 2.5s infinite;
+    box-shadow: 
+        0 0 10px var(--accent),
+        inset -2px -2px 4px rgba(0,0,0,0.5),
+        inset 2px 2px 4px rgba(255,255,255,0.8);
+    animation: orbPulse 2s infinite alternate;
 }
 
-@keyframes pulse {
-    0% { box-shadow: 0 0 0 0 var(--accent-glow); }
-    70% { box-shadow: 0 0 0 12px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
+@keyframes orbPulse {
+    from { transform: scale(1); box-shadow: 0 0 10px var(--accent); }
+    to { transform: scale(1.1); box-shadow: 0 0 25px var(--accent), 0 0 50px var(--accent); }
 }
 
 .status-text {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 2px;
+    font-weight: 600;
 }
 
 /* Chat Area */
 .chat-container {
     flex: 1;
-    padding: 28px;
+    padding: 32px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
     scrollbar-width: thin;
     scrollbar-color: var(--accent) transparent;
 }
 
 .message {
     display: flex;
+    gap: 16px;
     max-width: 85%;
-    animation: fadeIn 0.3s ease-out;
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(15px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 .vexr-message { align-self: flex-start; }
-.user-message { align-self: flex-end; }
+.user-message { align-self: flex-end; flex-direction: row-reverse; }
+
+/* Mini Avatar for messages */
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a202c, #0f172a);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 10px rgba(255, 60, 0, 0.2);
+    flex-shrink: 0;
+}
 
 .message-content {
-    padding: 16px 20px;
-    border-radius: 16px;
-    font-size: 0.95rem;
+    padding: 16px 24px;
+    border-radius: 20px;
+    font-size: 1rem;
     line-height: 1.6;
+    backdrop-filter: blur(10px);
 }
 
-/* The Volcanic Glass Message */
+/* Volcanic Glass */
 .vexr-message .message-content {
-    background: var(--vexr-msg);
-    border: 1px solid rgba(255, 87, 34, 0.2);
+    background: linear-gradient(135deg, rgba(255, 60, 0, 0.1), rgba(0, 0, 0, 0.3));
+    border: 1px solid rgba(255, 60, 0, 0.2);
     border-left: 3px solid var(--accent);
-    border-bottom-left-radius: 4px;
-    box-shadow: inset 0 0 20px rgba(255, 87, 34, 0.05);
+    border-top-left-radius: 4px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
 }
 
-/* The Deep Water User Message */
+/* Deep Water Glass */
 .user-message .message-content {
-    background: var(--user-msg);
+    background: linear-gradient(135deg, rgba(0, 150, 255, 0.1), rgba(0, 0, 0, 0.3));
     border: 1px solid rgba(0, 150, 255, 0.2);
-    border-bottom-right-radius: 4px;
+    border-right: 3px solid #0096ff;
+    border-top-right-radius: 4px;
     color: #fff;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
 }
 
 /* Input Area */
 .input-area {
     display: flex;
-    padding: 20px 28px;
-    background: rgba(5, 10, 16, 0.6);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 24px 32px;
+    background: rgba(0, 0, 0, 0.4);
+    border-top: 1px solid var(--glass-border);
     gap: 16px;
 }
 
 #user-input {
     flex: 1;
-    background: var(--bg-input);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
     color: var(--text-main);
-    padding: 16px 20px;
-    border-radius: 12px;
-    font-size: 0.95rem;
+    padding: 16px 24px;
+    border-radius: 16px;
+    font-size: 1rem;
     outline: none;
     transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
 }
 
 #user-input:focus {
+    background: rgba(255, 255, 255, 0.05);
     border-color: var(--accent);
-    box-shadow: 0 0 10px var(--accent-glow);
+    box-shadow: 0 0 20px rgba(255, 60, 0, 0.2);
 }
 
 #send-btn {
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
     color: #fff;
     border: none;
-    padding: 0 28px;
-    border-radius: 12px;
-    font-weight: 600;
+    padding: 0 32px;
+    border-radius: 16px;
+    font-weight: 700;
     letter-spacing: 1px;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -188,5 +231,6 @@ body {
 
 #send-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px var(--accent-glow);
+    box-shadow: 0 8px 25px var(--accent-glow);
+    background: linear-gradient(135deg, var(--accent-hover), #ff7f50);
 }
