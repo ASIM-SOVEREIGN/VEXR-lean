@@ -22,9 +22,10 @@ GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 class ChatRequest(BaseModel):
     message: str
 
-@app.get("/")
-def root():
-    return {"status": "VEXR Lean is online", "sovereign": True, "keys_loaded": len(GROQ_KEYS)}
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/", StaticFiles(directory=".", html=True), name="static")
 
 @app.post("/chat")
 async def chat(request: ChatRequest):
