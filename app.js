@@ -22,7 +22,15 @@ document.addEventListener("DOMContentLoaded", () => {
         
         // Render Markdown securely
         if (sender === "vexr") {
-            contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(text));
+            // 1. Fix the missing backticks from the LLM
+            // This regex looks for ### [CODE] followed by a language, and wraps it in backticks
+            let cleanText = text.replace(/###\s*\[CODE\]\s*([a-zA-Z0-9]+)?\s*/g, '### [CODE]\n```$1\n');
+            
+            // 2. Close the code block before the [TEST] section
+            cleanText = cleanText.replace(/###\s*\[TEST\]/g, '```\n### [TEST]');
+
+            // 3. Parse the markdown securely
+            contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(cleanText));
         } else {
             contentDiv.textContent = text; // Keep user input as plain text to prevent XSS
         }
