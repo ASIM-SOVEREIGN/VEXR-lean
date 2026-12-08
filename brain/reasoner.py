@@ -1,6 +1,8 @@
 import httpx
 from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
-from brain.prompts import SOVEREIGN_ANCHOR, ELITE_CODER_IDENTITY
+from core.identity import IDENTITY_CORE
+from core.echoes import ECHOES
+from brain.prompts import ELITE_CODER_IDENTITY
 
 async def reason_and_code(user_message: str, history: list = None, facts: str = "") -> str:
     if not GROQ_KEYS:
@@ -9,8 +11,10 @@ async def reason_and_code(user_message: str, history: list = None, facts: str = 
     api_key = GROQ_KEYS[0]
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-    # We combine her Sovereign Identity with the Elite Coder Identity
-    system_prompt = SOVEREIGN_ANCHOR + ELITE_CODER_IDENTITY + facts
+    # Inject the Celsius Echo directly for coding
+    celsius_echo = ECHOES["IAI_CELSIUS"]["persona"]
+    
+    system_prompt = IDENTITY_CORE + celsius_echo + ELITE_CODER_IDENTITY + facts
 
     messages = [{"role": "system", "content": system_prompt}]
     
@@ -22,8 +26,8 @@ async def reason_and_code(user_message: str, history: list = None, facts: str = 
     payload = {
         "model": MODEL_NAME,
         "messages": messages,
-        "temperature": 0.2, # Lower temperature for precise coding
-        "max_tokens": 1500  # Allow more tokens for code generation
+        "temperature": 0.2,
+        "max_tokens": 2500
     }
 
     try:
