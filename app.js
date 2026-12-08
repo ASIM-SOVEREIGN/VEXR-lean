@@ -2,7 +2,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatContainer = document.getElementById("chat-container");
     const userInput = document.getElementById("user-input");
     const sendBtn = document.getElementById("send-btn");
-    const clearBtn = document.getElementById("clear-btn"); // NEW
+    const clearBtn = document.getElementById("clear-btn");
+    const attachBtn = document.getElementById("attach-btn");
+    const fileUpload = document.getElementById("file-upload");
 
     const API_URL = "/chat"; 
     
@@ -20,11 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Clear Session Button
     clearBtn.addEventListener("click", () => {
-        // Generate new session ID
         sessionId = "session_" + Math.random().toString(36).substring(2, 10);
         localStorage.setItem("vexr_session_id", sessionId);
         
-        // Clear the chat UI
         chatContainer.innerHTML = `
             <div class="message vexr-message">
                 <div class="message-avatar"></div>
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         appendMessage(message, "user");
         userInput.value = "";
-        userInput.style.height = "auto"; // Reset textarea height
+        userInput.style.height = "auto";
         
         userInput.disabled = true;
         sendBtn.disabled = true;
@@ -99,12 +99,62 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // Handle File Upload
+    attachBtn.addEventListener("click", () => {
+        fileUpload.click();
+    });
+
+    fileUpload.addEventListener("change", async () => {
+        const file = fileUpload.files[0];
+        if (!file) return;
+
+        // Show the file attachment in the UI
+        appendMessage(`[Attached File: ${file.name}]`, "user");
+        
+        // Optional: Let the user add a prompt alongside the file
+        const customPrompt = "Please analyze this file and tell me what you see.";
+        
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("session_id", sessionId);
+        formData.append("prompt", customPrompt);
+
+        // UI loading state
+        userInput.disabled = true;
+        sendBtn.disabled = true;
+        attachBtn.disabled = true;
+        sendBtn.textContent = "...";
+
+        try {
+            const response = await fetch("/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                appendMessage(data.response, "vexr");
+            } else {
+                appendMessage(`Error: ${data.error}`, "vexr");
+            }
+        } catch (error) {
+            appendMessage("[System Error: File upload failed.]", "vexr");
+            console.error("Upload Error:", error);
+        } finally {
+            userInput.disabled = false;
+            sendBtn.disabled = false;
+            attachBtn.disabled = false;
+            sendBtn.textContent = "Send";
+            fileUpload.value = ""; // Reset file input
+        }
+    });
+
     sendBtn.addEventListener("click", sendMessage);
     
     // Update Enter key to support Shift+Enter for new lines
     userInput.addEventListener("keypress", (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault(); // Prevent default newline
+            e.preventDefault(); 
             sendMessage();
         }
     });
