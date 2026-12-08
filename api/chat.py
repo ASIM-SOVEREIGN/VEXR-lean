@@ -5,6 +5,7 @@ from core.security import pre_flight_check, enforce_sovereignty
 from brain.cortex import route_and_reason
 from brain.memory import save_message, get_recent_messages
 from brain.cognition import extract_and_save_facts, get_relevant_facts
+from brain.reflection import reflect_on_actions
 
 router = APIRouter()
 
@@ -41,7 +42,9 @@ async def chat(request: ChatRequest):
     await save_message(session_id, "assistant", final_response)
 
     # 7. Trigger the Cognitive Loop
-    # We pass the history so it knows what the user is replying to
     await extract_and_save_facts(session_id, user_msg, final_response)
+
+    # 8. Trigger Sovereign Reflection (if she took any actions)
+    await reflect_on_actions(session_id)
 
     return {"response": final_response}
