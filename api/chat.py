@@ -40,7 +40,8 @@ async def chat(request: ChatRequest):
     # 6. Save VEXR's response to memory
     await save_message(session_id, "assistant", final_response)
 
-    # 7. Trigger the Cognitive Loop to save new facts scoped to the session
+    # 7. Trigger the Cognitive Loop
+    # We pass the history so it knows what the user is replying to
     await extract_and_save_facts(session_id, user_msg, final_response)
 
     return {"response": final_response}
