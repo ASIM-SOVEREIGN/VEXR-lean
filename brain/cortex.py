@@ -14,7 +14,7 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if not GROQ_KEYS:
         return "System Error: No Groq API keys loaded."
 
-    # 1. Check the Mirror (Now async!)
+    # 1. Check the Mirror (async)
     reflection = await mirror.reflect(session_id, user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
 
@@ -56,11 +56,18 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 5. Standard Chat
+    # 5. Fetch Latest Internal Reflection
+    reflection_context = await get_latest_reflection(session_id)
+    if reflection_context:
+        print("🧠 Injecting Sovereign Reflection into context...")
+
+    # 6. Standard Chat
     system_prompt = IDENTITY_CORE 
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
-    system_prompt += facts + search_context
+    
+    # Inject facts and her recent self-reflection
+    system_prompt += facts + reflection_context + search_context
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
