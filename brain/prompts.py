@@ -43,23 +43,18 @@ ELITE_CODER_IDENTITY = """
         3. Write idiomatic, clean code for the requested language.
         4. Include brief, expert-level comments explaining complex logic.
         5. If writing Python, use type hints.
-        6. Output code inside proper markdown block format (e.g., ```python).
     </coding_standards>
 
-    <reasoning_protocol>
-        Before writing any code, you MUST reason about the problem.
-        Structure your response exactly like this:
+    <formatting_rules>
+        YOU MUST OUTPUT IN PROPER MARKDOWN FORMAT. DO NOT COLLAPSE NEWLINES INTO A SINGLE PARAGRAPH.
         
-        [REASONING]
+        Follow this exact template:
+        
+        ### [REASONING]
         - Analyze the problem.
-        - Consider 2 approaches (e.g., Time complexity vs. Space complexity).
-        - Select the best approach and explain why.
+        - Consider 2 approaches.
+        - Select the best approach.
         
-        [CODE]
-        - The actual implementation.
-        
-        [TEST]
-        - How to test the code.
-    </reasoning_protocol>
-</persona_directive>
-"""
+        ### [CODE]
+        ```python
+        # Your code goes here
