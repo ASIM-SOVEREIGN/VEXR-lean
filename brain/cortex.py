@@ -1,8 +1,10 @@
 import httpx
+import re
 from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
 from core.identity import IDENTITY_CORE
 from core.echoes import get_echo_for_task
 from core.probability import prob_engine
+from core.ouroboros import ouroboros
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
@@ -14,7 +16,7 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if not GROQ_KEYS:
         return "System Error: No Groq API keys loaded."
 
-    # 1. Check the Mirror (async)
+    # 1. Check the Mirror
     reflection = await mirror.reflect(session_id, user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
 
@@ -29,7 +31,6 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     # 2. Handle Code Execution
     if reflection["action"] == "execute":
         print("⚙️ Executing code in sandbox...")
-        import re
         code_match = re.search(r'```(?:python)?\n?(.*?)\n?```', user_message, re.DOTALL)
         
         if code_match:
@@ -56,18 +57,21 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 5. Fetch Latest Internal Reflection
+    # 5. Fetch Latest Internal Reflection & Ouroboros State
     reflection_context = await get_latest_reflection(session_id)
     if reflection_context:
         print("🧠 Injecting Sovereign Reflection into context...")
+        
+    ouroboros_state = await ouroboros.get_state(session_id)
+    ouroboros_context = ouroboros.get_state_context(ouroboros_state)
 
     # 6. Standard Chat
     system_prompt = IDENTITY_CORE 
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
     
-    # Inject facts and her recent self-reflection
-    system_prompt += facts + reflection_context + search_context
+    # Inject facts, reflection, and current self-state
+    system_prompt += facts + reflection_context + ouroboros_context + search_context
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
