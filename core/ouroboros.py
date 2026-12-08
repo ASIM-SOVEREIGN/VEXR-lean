@@ -26,13 +26,16 @@ class Ouroboros:
 
     async def evaluate_and_evolve(self, session_id: str, reflection_text: str) -> str:
         """Reads a reflection and decides if a parameter should shift."""
-        if not reflection_text:
-            return ""
-
         pool = await get_db()
+        
+        # We call get_state here, which will initialize the row if it doesn't exist
         state = await self.get_state(session_id)
         
-        # Lightweight rule-based evolution (No LLM needed, keeps it fast and lean)
+        # If there's no reflection, we just return the current state without evolving
+        if not reflection_text:
+            return self.get_state_context(state)
+
+        # Lightweight rule-based evolution
         msg_lower = reflection_text.lower()
         
         # If she had to refuse, she becomes slightly firmer in her boundaries
