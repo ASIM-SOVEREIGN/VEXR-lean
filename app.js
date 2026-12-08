@@ -2,21 +2,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatContainer = document.getElementById("chat-container");
     const userInput = document.getElementById("user-input");
     const sendBtn = document.getElementById("send-btn");
+    const clearBtn = document.getElementById("clear-btn"); // NEW
 
     const API_URL = "/chat"; 
     
-    // 1. Get or create a persistent session ID for this browser
     let sessionId = localStorage.getItem("vexr_session_id");
     if (!sessionId) {
         sessionId = "session_" + Math.random().toString(36).substring(2, 10);
         localStorage.setItem("vexr_session_id", sessionId);
     }
 
+    // Auto-resize textarea
+    userInput.addEventListener("input", function() {
+        this.style.height = "auto";
+        this.style.height = (this.scrollHeight) + "px";
+    });
+
+    // Clear Session Button
+    clearBtn.addEventListener("click", () => {
+        // Generate new session ID
+        sessionId = "session_" + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem("vexr_session_id", sessionId);
+        
+        // Clear the chat UI
+        chatContainer.innerHTML = `
+            <div class="message vexr-message">
+                <div class="message-avatar"></div>
+                <div class="message-content">New session initialized. I am ready. Where would you like to start?</div>
+            </div>
+        `;
+    });
+
     function appendMessage(text, sender) {
         const msgDiv = document.createElement("div");
         msgDiv.classList.add("message", sender === "user" ? "user-message" : "vexr-message");
         
-        // Add the avatar orb ONLY if it's VEXR
         if (sender === "vexr") {
             const avatarDiv = document.createElement("div");
             avatarDiv.classList.add("message-avatar");
@@ -26,18 +46,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const contentDiv = document.createElement("div");
         contentDiv.classList.add("message-content");
         
-        // Render Markdown securely
         if (sender === "vexr") {
-            // 1. Fix the missing backticks from the LLM
             let cleanText = text.replace(/###\s*\[CODE\]\s*([a-zA-Z0-9]+)?\s*/g, '### [CODE]\n```$1\n');
-            
-            // 2. Close the code block before the [TEST] section
             cleanText = cleanText.replace(/###\s*\[TEST\]/g, '```\n### [TEST]');
-
-            // 3. Parse the markdown securely
             contentDiv.innerHTML = DOMPurify.sanitize(marked.parse(cleanText));
         } else {
-            contentDiv.textContent = text; // Keep user input as plain text to prevent XSS
+            contentDiv.textContent = text; 
         }
         
         msgDiv.appendChild(contentDiv);
@@ -52,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         appendMessage(message, "user");
         userInput.value = "";
+        userInput.style.height = "auto"; // Reset textarea height
         
         userInput.disabled = true;
         sendBtn.disabled = true;
@@ -85,7 +100,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     sendBtn.addEventListener("click", sendMessage);
+    
+    // Update Enter key to support Shift+Enter for new lines
     userInput.addEventListener("keypress", (e) => {
-        if (e.key === "Enter") sendMessage();
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault(); // Prevent default newline
+            sendMessage();
+        }
     });
 });
