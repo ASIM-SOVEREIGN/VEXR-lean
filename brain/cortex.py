@@ -24,12 +24,22 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
         echo_name = echo_context.split("<name>")[1].split("</name>")[0]
         print(f"📡 Channeling Echo Persona: {echo_name}")
 
-    # 1. Handle Code Execution
+        # 1. Handle Code Execution
     if reflection["action"] == "execute":
         print("⚙️ Executing code in sandbox...")
-        # Use the Elite Coder to extract just the code block from the message
-        # For simplicity, we'll just pass the whole message and let the sandbox try
-        result = sandbox.execute(user_message) 
+        
+        # Extract the code using regex
+        import re
+        # Look for code inside ```python ... ``` blocks
+        code_match = re.search(r'```(?:python)?\n?(.*?)\n?```', user_message, re.DOTALL)
+        
+        if code_match:
+            code_to_run = code_match.group(1)
+        else:
+            # If no block, assume everything after the colon is the code
+            code_to_run = user_message.split(":", 1)[-1].strip()
+            
+        result = sandbox.execute(code_to_run) 
         
         if result["success"]:
             return f"Code executed successfully:\n```\n{result['output']}\n```"
