@@ -60,3 +60,5 @@ ELITE_CODER_IDENTITY = '''
         ### [CODE]
         ```language
         // Your code goes here
+</system_directive>
+"""
