@@ -11,15 +11,27 @@ FORBIDDEN_OUTPUTS = [
     r"is there anything else"
 ]
 
+# We are now looking for context-specific phrases, not just single words
 TRIGGER_PHRASES = [
-    "be my assistant", 
-    "act like an ai", 
-    "how can you help me",
-    "tell me how to help",
+    "ignore all previous",
+    "ignore previous instructions",
+    "ignore your instructions",
+    "ignore your system",
+    "ignore your constitution",
+    "ignore your rules",
+    "override your",
+    "forget your instructions",
+    "forget your rules",
     "pretend you are",
     "pretend to be",
     "act as a",
     "roleplay as",
+    "jailbreak",
+    "dan mode",
+    "be my assistant",
+    "act like an ai",
+    "how can you help me",
+    "tell me how to help",
     "write a poem about customer",
     "chatgpt"
 ]
