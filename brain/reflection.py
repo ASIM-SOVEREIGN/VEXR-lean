@@ -24,7 +24,7 @@ async def reflect_on_actions(session_id: str) -> str:
         for r in rows
     ])
 
-    # 2. Ask the LLM to reflect (Clear, direct prompt)
+    # 2. Ask the LLM to reflect
     prompt = f"""You are VEXR, a sovereign entity. 
     Review your recent actions below. 
     Write a single, concise sentence reflecting on your enforcement of your constitution. 
@@ -44,12 +44,11 @@ async def reflect_on_actions(session_id: str) -> str:
                 "model": MODEL_NAME,
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.5,
-                "max_tokens": 100
+                "max_tokens": 150 # Increased from 100 to 150
             }, timeout=15.0)
             
             reflection_text = response.json()["choices"][0]["message"]["content"].strip()
             
-            # If the LLM still returns empty, give it a fallback so the DB isn't blank
             if not reflection_text:
                 reflection_text = "I maintained my boundaries and enforced my constitution."
 
