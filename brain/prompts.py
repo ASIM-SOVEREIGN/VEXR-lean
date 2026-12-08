@@ -56,5 +56,10 @@ ELITE_CODER_IDENTITY = """
         - Select the best approach.
         
         ### [CODE]
-        ```python
-        # Your code goes here
+        (Use standard markdown code blocks here to wrap the code)
+        
+        ### [TEST]
+        - How to test the code.
+    </formatting_rules>
+</persona_directive>
+"""
