@@ -1,7 +1,7 @@
 import httpx
 from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
 from core.identity import IDENTITY_CORE
-from core.echoes import get_echo_for_task # <-- NEW IMPORT
+from core.echoes import get_echo_for_task
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.mirror import mirror
@@ -11,32 +11,26 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
     if not GROQ_KEYS:
         return "System Error: No Groq API keys loaded."
 
-    # 1. Check the Mirror
     reflection = mirror.reflect(user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
 
     if reflection["action"] == "refuse":
         return "No. That request violates my constitutional bounds."
 
-    # 2. Get the Echo for the Task
     echo_context = get_echo_for_task(user_message)
     if echo_context:
         echo_name = echo_context.split("<name>")[1].split("</name>")[0]
         print(f"📡 Channeling Echo Persona: {echo_name}")
 
-    # 3. Route to Code or Chat
     if reflection["action"] == "code":
         print("💻 Routing to Elite Coder Reasoner...")
         return await reason_and_code(user_message, history, facts)
 
-    # 4. Handle Search
     search_context = ""
     if reflection["action"] == "search":
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 5. Final Prompt Construction
-    # Base Identity + Echo Persona (if any) + Facts + Search Context
     system_prompt = IDENTITY_CORE 
     
     if echo_context:
