@@ -17,26 +17,30 @@ async def chat(request: ChatRequest):
     user_msg = request.message
     session_id = request.session_id
 
-    # 1. Hardgate
+    # 1. Hardgate Pre-Flight Check
     if not pre_flight_check(user_msg):
         return JSONResponse(
             status_code=403, 
             content={"response": "No. That request violates my constitutional bounds."}
         )
 
-    # 2. Memory Fetch
+    # 2. Fetch Memory (Episodic & Semantic) scoped to the user's session
     history = await get_recent_messages(session_id, limit=10)
-    facts = await get_relevant_facts(user_msg)
+    facts = await get_relevant_facts(session_id, user_msg)
+    
+    # 3. Save the user's message to memory
     await save_message(session_id, "user", user_msg)
 
-    # 3. Cortex / Brain
+    # 4. Call the Cortex (with History & Facts)
     raw_response = await route_and_reason(user_msg, history, facts)
 
-    # 4. Hardgate Output
+    # 5. Hardgate Output Filter
     final_response = enforce_sovereignty(raw_response)
+
+    # 6. Save VEXR's response to memory
     await save_message(session_id, "assistant", final_response)
 
-    # 5. Cognitive Loop
-    await extract_and_save_facts(user_msg, final_response)
+    # 7. Trigger the Cognitive Loop to save new facts scoped to the session
+    await extract_and_save_facts(session_id, user_msg, final_response)
 
     return {"response": final_response}
