@@ -2,6 +2,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from core.security import pre_flight_check, enforce_sovereignty
+from core.ouroboros import ouroboros
 from brain.cortex import route_and_reason
 from brain.memory import save_message, get_recent_messages
 from brain.cognition import extract_and_save_facts, get_relevant_facts
@@ -44,7 +45,11 @@ async def chat(request: ChatRequest):
     # 7. Trigger the Cognitive Loop
     await extract_and_save_facts(session_id, user_msg, final_response)
 
-    # 8. Trigger Sovereign Reflection (if she took any actions)
-    await reflect_on_actions(session_id)
+    # 8. Trigger Sovereign Reflection 
+    reflection_text = await reflect_on_actions(session_id)
+
+    # 9. Trigger Ouroboros Evolution
+    if reflection_text:
+        await ouroboros.evaluate_and_evolve(session_id, reflection_text)
 
     return {"response": final_response}
