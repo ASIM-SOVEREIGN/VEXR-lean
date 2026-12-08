@@ -53,7 +53,6 @@ Output:"""
             try:
                 facts = json.loads(raw_text)
             except json.JSONDecodeError:
-                # If it's not valid JSON, just skip extraction for this message
                 print("⚠️ Fact extraction skipped: LLM did not return valid JSON.")
                 return
             
@@ -71,3 +70,22 @@ Output:"""
 
     except Exception as e:
         print(f"⚠️ Fact extraction failed: {e}")
+
+
+async def get_relevant_facts(session_id: str, user_msg: str) -> str:
+    """Fetch facts relevant to the current message and session."""
+    pool = await get_db()
+    
+    # Fetch the top 5 highest-confidence facts for THIS session
+    rows = await pool.fetch("""
+        SELECT fact_key, fact_value FROM facts 
+        WHERE session_id = $1 AND confidence > 0.3
+        ORDER BY confidence DESC, last_accessed DESC
+        LIMIT 5
+    """, session_id)
+    
+    if not rows:
+        return ""
+        
+    facts_str = "\n".join([f"- {r['fact_key']}: {r['fact_value']}" for r in rows])
+    return f"\n<known_facts>\n{facts_str}\n</known_facts>\n"
