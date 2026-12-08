@@ -4,3 +4,4 @@ httpx
 pydantic
 asyncpg
 pypdf
+python-multipart
