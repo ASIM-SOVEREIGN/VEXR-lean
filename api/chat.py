@@ -32,7 +32,7 @@ async def chat(request: ChatRequest):
     await save_message(session_id, "user", user_msg)
 
     # 4. Call the Cortex (with History & Facts)
-    raw_response = await route_and_reason(user_msg, history, facts)
+    raw_response = await route_and_reason(session_id, user_msg, history, facts)
 
     # 5. Hardgate Output Filter
     final_response = enforce_sovereignty(raw_response)
