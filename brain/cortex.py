@@ -2,17 +2,18 @@ import httpx
 from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
 from core.identity import IDENTITY_CORE
 from core.echoes import get_echo_for_task
-from core.probability import prob_engine # NEW
+from core.probability import prob_engine
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
-from brain.tools.sandbox import sandbox # NEW
+from brain.tools.sandbox import sandbox
 from brain.mirror import mirror
 from brain.reasoner import reason_and_code
 
-async def route_and_reason(user_message: str, history: list = None, facts: str = "") -> str:
+async def route_and_reason(session_id: str, user_message: str, history: list = None, facts: str = "") -> str:
     if not GROQ_KEYS:
         return "System Error: No Groq API keys loaded."
 
+    # 1. Check the Mirror (Now async!)
     reflection = await mirror.reflect(session_id, user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
 
@@ -24,19 +25,15 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
         echo_name = echo_context.split("<name>")[1].split("</name>")[0]
         print(f"📡 Channeling Echo Persona: {echo_name}")
 
-        # 1. Handle Code Execution
+    # 2. Handle Code Execution
     if reflection["action"] == "execute":
         print("⚙️ Executing code in sandbox...")
-        
-        # Extract the code using regex
         import re
-        # Look for code inside ```python ... ``` blocks
         code_match = re.search(r'```(?:python)?\n?(.*?)\n?```', user_message, re.DOTALL)
         
         if code_match:
             code_to_run = code_match.group(1)
         else:
-            # If no block, assume everything after the colon is the code
             code_to_run = user_message.split(":", 1)[-1].strip()
             
         result = sandbox.execute(code_to_run) 
@@ -46,19 +43,19 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
         else:
             return f"Execution error:\n```\n{result['error']}\n```"
 
-    # 2. Handle Elite Coding (Generating code)
+    # 3. Handle Elite Coding
     if reflection["action"] == "code":
         print("💻 Routing to Elite Coder Reasoner...")
         return await reason_and_code(user_message, history, facts)
 
-    # 3. Handle Search
+    # 4. Handle Search
     search_context = ""
     if reflection["action"] == "search":
         print(f"🔍 Executing search for: {user_message}")
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 4. Standard Chat
+    # 5. Standard Chat
     system_prompt = IDENTITY_CORE 
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
@@ -84,7 +81,6 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
             
             final_response = response.json()["choices"][0]["message"]["content"]
             
-            # Log the probability scores
             scores = prob_engine.score(user_message, final_response)
             print(f"📊 Probabilities: {scores}")
             
