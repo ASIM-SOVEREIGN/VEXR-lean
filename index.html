@@ -21,7 +21,10 @@
                 <div class="vexr-orb"></div>
                 <h1>VEXR</h1>
             </div>
-            <div class="status-text">Core Systems Nominal</div>
+            <div class="header-controls">
+                <div class="status-text">Core Systems Nominal</div>
+                <button id="clear-btn" title="Start New Session">New Session</button>
+            </div>
         </header>
 
         <!-- Chat Area -->
@@ -35,10 +38,9 @@
 
         <!-- Input Area -->
         <footer class="input-area">
-            <input type="text" id="user-input" placeholder="Speak directly..." autocomplete="off">
+            <textarea id="user-input" placeholder="Speak directly..." rows="1"></textarea>
             <button id="send-btn">Send</button>
         </footer>
     </div>
     <script src="app.js"></script>
 </body>
-</html>
