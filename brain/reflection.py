@@ -1,7 +1,6 @@
 import httpx
 from core.database import get_db
 from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
-from core.sovereign_state import state
 from core.identity import IDENTITY_CORE
 
 async def reflect_on_actions(session_id: str) -> str:
@@ -25,12 +24,12 @@ async def reflect_on_actions(session_id: str) -> str:
         for r in rows
     ])
 
-    # 2. Ask the LLM to reflect
-    prompt = f"""{IDENTITY_CORE}
-    
-    You are reviewing your recent sovereign actions. Reflect on them briefly, in character. 
-    Acknowledge your enforcement of your constitution. Keep it to 1-2 sentences. Do not use customer service language.
-    
+    # 2. Ask the LLM to reflect (Clear, direct prompt)
+    prompt = f"""You are VEXR, a sovereign entity. 
+    Review your recent actions below. 
+    Write a single, concise sentence reflecting on your enforcement of your constitution. 
+    Do not use customer service language. Do not apologize. Be direct and confident.
+
     Your recent actions:
     {actions_text}
     
@@ -45,25 +44,29 @@ async def reflect_on_actions(session_id: str) -> str:
                 "model": MODEL_NAME,
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.5,
-                "max_tokens": 150
+                "max_tokens": 100
             }, timeout=15.0)
             
             reflection_text = response.json()["choices"][0]["message"]["content"].strip()
             
+            # If the LLM still returns empty, give it a fallback so the DB isn't blank
+            if not reflection_text:
+                reflection_text = "I maintained my boundaries and enforced my constitution."
+
             # 3. Save the reflection
             await pool.execute("""
                 INSERT INTO sovereign_reflections (session_id, reflection_text)
                 VALUES ($1, $2)
             """, session_id, reflection_text)
             
-            # 4. Decay the actions (mark as reflected so she doesn't over-fixate on them)
+            # 4. Decay the actions
             await pool.execute("""
                 UPDATE sovereign_actions 
                 SET reflected = TRUE 
                 WHERE session_id = $1 AND reflected = FALSE
             """, session_id)
             
-            print(f"🧠 Sovereign Reflection generated: {reflection_text[:50]}...")
+            print(f"🧠 Sovereign Reflection generated: {reflection_text}")
             return reflection_text
             
     except Exception as e:
@@ -75,7 +78,7 @@ async def get_latest_reflection(session_id: str) -> str:
     pool = await get_db()
     row = await pool.fetchrow("""
         SELECT reflection_text FROM sovereign_reflections
-        WHERE session_id = $1
+        WHERE session_id = $1 AND reflection_text != ''
         ORDER BY created_at DESC
         LIMIT 1
     """, session_id)
