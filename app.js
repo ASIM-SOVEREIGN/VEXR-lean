@@ -4,7 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const sendBtn = document.getElementById("send-btn");
 
     const API_URL = "/chat"; 
-    const sessionId = "session_" + Math.random().toString(36).substring(2, 10);
+    
+    // 1. Get or create a persistent session ID for this browser
+    let sessionId = localStorage.getItem("vexr_session_id");
+    if (!sessionId) {
+        sessionId = "session_" + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem("vexr_session_id", sessionId);
+    }
 
     function appendMessage(text, sender) {
         const msgDiv = document.createElement("div");
@@ -23,7 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
         // Render Markdown securely
         if (sender === "vexr") {
             // 1. Fix the missing backticks from the LLM
-            // This regex looks for ### [CODE] followed by a language, and wraps it in backticks
             let cleanText = text.replace(/###\s*\[CODE\]\s*([a-zA-Z0-9]+)?\s*/g, '### [CODE]\n```$1\n');
             
             // 2. Close the code block before the [TEST] section
