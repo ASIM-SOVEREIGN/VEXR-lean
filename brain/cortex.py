@@ -8,6 +8,7 @@ from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
 from brain.mirror import mirror
 from brain.reasoner import reason_and_code
+from brain.reflection import get_latest_reflection
 
 async def route_and_reason(session_id: str, user_message: str, history: list = None, facts: str = "") -> str:
     if not GROQ_KEYS:
