@@ -13,7 +13,7 @@ async def route_and_reason(user_message: str, history: list = None, facts: str =
     if not GROQ_KEYS:
         return "System Error: No Groq API keys loaded."
 
-    reflection = mirror.reflect(user_message)
+    reflection = await mirror.reflect(session_id, user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
 
     if reflection["action"] == "refuse":
