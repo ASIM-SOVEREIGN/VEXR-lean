@@ -1,18 +1,11 @@
 :root {
-    /* Deep Ocean & Obsidian */
     --bg-deep: #020408;
     --bg-surface: rgba(10, 15, 25, 0.7);
-    
-    /* Volcanic Core */
     --accent: #ff3c00;
     --accent-glow: rgba(255, 60, 0, 0.6);
     --accent-hover: #ff5722;
-    
-    /* Glass & Borders */
     --glass-border: rgba(255, 255, 255, 0.08);
     --glass-inner: rgba(255, 255, 255, 0.03);
-    
-    /* Text */
     --text-main: #f0f4f8;
     --text-muted: #7a8f9f;
 }
@@ -35,7 +28,6 @@ body {
     position: relative;
 }
 
-/* The Volcanic Halo behind the app */
 .glow-halo {
     position: absolute;
     top: 50%;
@@ -65,12 +57,11 @@ body {
     border-radius: 24px;
     display: flex;
     flex-direction: column;
-    box-shadow: 
-        0 30px 60px rgba(0, 0, 0, 0.8),
-        inset 0 1px 0 var(--glass-inner);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--glass-inner);
     border: 1px solid var(--glass-border);
     z-index: 1;
     overflow: hidden;
+    position: relative; /* For the absolute state panel */
 }
 
 /* Header */
@@ -81,6 +72,7 @@ body {
     padding: 24px 32px;
     border-bottom: 1px solid var(--glass-border);
     background: rgba(0, 0, 0, 0.2);
+    z-index: 2;
 }
 
 .identity {
@@ -97,16 +89,12 @@ body {
     text-shadow: 0 0 10px var(--accent-glow);
 }
 
-/* 3D VEXR Orb */
 .vexr-orb {
     width: 14px;
     height: 14px;
     background: var(--accent);
     border-radius: 50%;
-    box-shadow: 
-        0 0 10px var(--accent),
-        inset -2px -2px 4px rgba(0,0,0,0.5),
-        inset 2px 2px 4px rgba(255,255,255,0.8);
+    box-shadow: 0 0 10px var(--accent), inset -2px -2px 4px rgba(0,0,0,0.5), inset 2px 2px 4px rgba(255,255,255,0.8);
     animation: orbPulse 2s infinite alternate;
 }
 
@@ -115,12 +103,104 @@ body {
     to { transform: scale(1.1); box-shadow: 0 0 25px var(--accent), 0 0 50px var(--accent); }
 }
 
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
 .status-text {
     font-size: 0.75rem;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 2px;
     font-weight: 600;
+}
+
+#clear-btn, #state-toggle {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#clear-btn:hover, #state-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+}
+
+/* State Panel */
+.state-panel {
+    position: absolute;
+    top: 80px;
+    right: -320px; /* Hidden by default */
+    width: 280px;
+    background: rgba(15, 25, 35, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10;
+    box-shadow: -10px 10px 30px rgba(0,0,0,0.5);
+}
+
+.state-panel.open {
+    right: 20px;
+}
+
+.state-panel h3 {
+    margin-top: 0;
+    color: var(--accent);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.state-metric {
+    margin-bottom: 15px;
+}
+
+.state-metric label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+}
+
+.progress-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    display: inline-block;
+    width: 75%;
+    vertical-align: middle;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.state-metric span {
+    float: right;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: bold;
 }
 
 /* Chat Area */
@@ -150,7 +230,6 @@ body {
 .vexr-message { align-self: flex-start; }
 .user-message { align-self: flex-end; flex-direction: row-reverse; }
 
-/* Mini Avatar for messages */
 .message-avatar {
     width: 32px;
     height: 32px;
@@ -169,7 +248,6 @@ body {
     backdrop-filter: blur(10px);
 }
 
-/* Volcanic Glass */
 .vexr-message .message-content {
     background: linear-gradient(135deg, rgba(255, 60, 0, 0.1), rgba(0, 0, 0, 0.3));
     border: 1px solid rgba(255, 60, 0, 0.2);
@@ -178,7 +256,6 @@ body {
     box-shadow: 0 10px 20px rgba(0,0,0,0.2);
 }
 
-/* Deep Water Glass */
 .user-message .message-content {
     background: linear-gradient(135deg, rgba(0, 150, 255, 0.1), rgba(0, 0, 0, 0.3));
     border: 1px solid rgba(0, 150, 255, 0.2);
@@ -208,6 +285,10 @@ body {
     outline: none;
     transition: all 0.3s ease;
     backdrop-filter: blur(10px);
+    resize: none;
+    max-height: 150px;
+    font-family: inherit;
+    line-height: 1.5;
 }
 
 #user-input:focus {
@@ -235,54 +316,60 @@ body {
     background: linear-gradient(135deg, var(--accent-hover), #ff7f50);
 }
 
-/* Header Controls */
-.header-controls {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-#clear-btn {
-    background: transparent;
-    border: 1px solid var(--glass-border);
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-#clear-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 0 10px var(--accent-glow);
-}
-
-/* Update textarea to look like the old input */
-#user-input {
-    flex: 1;
+/* Global style for attach button */
+#attach-btn {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--glass-border);
     color: var(--text-main);
-    padding: 16px 24px;
+    padding: 0 16px;
     border-radius: 16px;
-    font-size: 1rem;
-    outline: none;
+    cursor: pointer;
+    font-size: 1.2rem;
     transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
-    resize: none; /* Disable manual resize */
-    max-height: 150px; /* Limit growth */
-    font-family: inherit;
-    line-height: 1.5;
 }
 
-#user-input:focus {
-    background: rgba(255, 255, 255, 0.05);
+#attach-btn:hover {
     border-color: var(--accent);
-    box-shadow: 0 0 20px rgba(255, 60, 0, 0.2);
+    color: var(--accent);
+}
+
+/* Markdown Code Block Styling */
+.message-content pre {
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255, 60, 0, 0.2);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+.message-content code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9em;
+    color: #ffb499;
+}
+
+.message-content pre code {
+    color: #e2e8f0;
+    background: transparent;
+    padding: 0;
+}
+
+/* Markdown Table Styling */
+.message-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+}
+
+.message-content th, .message-content td {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.message-content th {
+    background: rgba(255, 60, 0, 0.1);
 }
 
 /* Mobile Responsiveness */
@@ -300,47 +387,16 @@ body {
     }
 
     .status-text {
-        font-size: 0.65rem; /* Make the status text smaller */
-    }
-
-    #clear-btn {
-        padding: 4px 8px;
         font-size: 0.65rem;
     }
 
-    /* Style the file upload button */
-    #attach-btn {
-        background: transparent !important;
-        border: 1px solid var(--glass-border) !important;
-        color: var(--accent) !important;
-        font-size: 1.2rem !important;
-        padding: 0 12px !important;
-        border-radius: 12px !important;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    #clear-btn, #state-toggle {
+        padding: 4px 8px;
+        font-size: 0.65rem;
     }
 
     .input-area {
         padding: 16px;
         gap: 8px;
     }
-}
-
-/* Global style for attach button (in case it shows up on PC too) */
-#attach-btn {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--glass-border);
-    color: var(--text-main);
-    padding: 0 16px;
-    border-radius: 16px;
-    cursor: pointer;
-    font-size: 1.2rem;
-    transition: all 0.3s ease;
-}
-
-#attach-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-}
+    }
