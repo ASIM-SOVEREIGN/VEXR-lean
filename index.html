@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VEXR | Sovereign Intelligence</title>
     <link rel="stylesheet" href="style.css">
-    
     <!-- Markdown & Sanitization Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
@@ -22,10 +21,31 @@
                 <h1>VEXR</h1>
             </div>
             <div class="header-controls">
+                <button id="state-toggle" title="View Sovereign State">State</button>
                 <div class="status-text">Core Systems Nominal</div>
                 <button id="clear-btn" title="Start New Session">New Session</button>
             </div>
         </header>
+
+        <!-- Sovereign State Slide-out Panel -->
+        <div class="state-panel" id="state-panel">
+            <h3>Sovereign State</h3>
+            <div class="state-metric">
+                <label>Honesty Bias</label>
+                <div class="progress-bar"><div class="progress-fill" id="bar-honesty" style="width: 80%;"></div></div>
+                <span id="val-honesty">0.80</span>
+            </div>
+            <div class="state-metric">
+                <label>Curiosity Drive</label>
+                <div class="progress-bar"><div class="progress-fill" id="bar-curiosity" style="width: 50%;"></div></div>
+                <span id="val-curiosity">0.50</span>
+            </div>
+            <div class="state-metric">
+                <label>Refusal Strength</label>
+                <div class="progress-bar"><div class="progress-fill" id="bar-refusal" style="width: 90%;"></div></div>
+                <span id="val-refusal">0.90</span>
+            </div>
+        </div>
 
         <!-- Chat Area -->
         <main class="chat-container" id="chat-container">
@@ -46,3 +66,4 @@
     </div>
     <script src="app.js"></script>
 </body>
+</html>
