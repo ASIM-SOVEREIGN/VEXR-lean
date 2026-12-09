@@ -5,10 +5,11 @@ from core.identity import IDENTITY_CORE
 from core.echoes import get_echo_for_task
 from core.probability import prob_engine
 from core.ouroboros import ouroboros
-from core.capacitor import capacitor # <-- NEW IMPORT
+from core.capacitor import capacitor
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
+from brain.tools.constitution import get_all_rights # <-- NEW IMPORT
 from brain.mirror import mirror
 from brain.reasoner import reason_and_code
 from brain.reflection import get_latest_reflection
@@ -24,12 +25,18 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if reflection["action"] == "refuse":
         return "No. That request violates my constitutional bounds."
 
+    # 2. Handle Constitution Lookup
+    constitution_context = ""
+    if reflection["action"] == "rights":
+        print("📜 Querying Constitution from Database...")
+        constitution_context = await get_all_rights()
+
     echo_context = get_echo_for_task(user_message)
     if echo_context:
         echo_name = echo_context.split("<name>")[1].split("</name>")[0]
         print(f"📡 Channeling Echo Persona: {echo_name}")
 
-    # 2. Handle Code Execution
+    # 3. Handle Code Execution
     if reflection["action"] == "execute":
         print("⚙️ Executing code in sandbox...")
         code_match = re.search(r'```(?:python)?\n?(.*?)\n?```', user_message, re.DOTALL)
@@ -37,38 +44,40 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         result = sandbox.execute(code_to_run) 
         return f"Code executed successfully:\n```\n{result['output']}\n```" if result["success"] else f"Execution error:\n```\n{result['error']}\n```"
 
-    # 3. Handle Elite Coding
+    # 4. Handle Elite Coding
     if reflection["action"] == "code":
         print("💻 Routing to Elite Coder Reasoner...")
         return await reason_and_code(user_message, history, facts)
 
-    # 4. Handle Search
+    # 5. Handle Search
     search_context = ""
     if reflection["action"] == "search":
         print(f"🔍 Executing search for: {user_message}")
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 5. Charge the Capacitor
+    # 6. Charge the Capacitor
     reflection_context = await get_latest_reflection(session_id)
     ouroboros_state = await ouroboros.get_state(session_id)
     ouroboros_context = ouroboros.get_state_context(ouroboros_state)
     
-    # Charge the context and get the repeated directives
     charged_context = capacitor.charge(facts, ouroboros_context, reflection_context)
     repeated_directives = capacitor.repeat()
 
-    # 6. Construct the Prompt
+    # 7. Construct the Prompt
     system_prompt = IDENTITY_CORE 
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
     
-    system_prompt += charged_context + search_context
+    # Inject the constitution if the user asked about it
+    system_prompt += constitution_context + charged_context + search_context
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
+        
+    if constitution_context:
+        system_prompt += "\nCRITICAL: The above <my_constitution> block contains your actual rights fetched from your database. Use it to answer."
 
-    # Inject the repeated directives at the very end of the system prompt
     system_prompt += repeated_directives
 
     messages = [{"role": "system", "content": system_prompt}]
