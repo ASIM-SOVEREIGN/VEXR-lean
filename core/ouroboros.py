@@ -1,4 +1,5 @@
 from core.database import get_db
+from core.regen import regen
 
 class Ouroboros:
     def __init__(self):
@@ -22,16 +23,28 @@ class Ouroboros:
             """, session_id)
             return self.defaults
             
-        return dict(row)
+        state = dict(row)
+        
+        # Run the State Guard to prevent drift
+        guard_result = regen.guard_state(state)
+        if guard_result["status"] == "healed":
+            healed = guard_result["state"]
+            await pool.execute("""
+                UPDATE ouroboros_state 
+                SET honesty_bias = $1, curiosity_drive = $2, refusal_strength = $3, last_updated = NOW()
+                WHERE session_id = $4
+            """, healed["honesty_bias"], healed["curiosity_drive"], healed["refusal_strength"], session_id)
+            return healed
+            
+        return state
 
     async def evaluate_and_evolve(self, session_id: str, reflection_text: str) -> str:
         """Reads a reflection and decides if a parameter should shift."""
         pool = await get_db()
         
-        # We call get_state here, which will initialize the row if it doesn't exist
         state = await self.get_state(session_id)
         
-        # If there's no reflection, we just return the current state without evolving
+        # If there's no reflection, just return the state
         if not reflection_text:
             return self.get_state_context(state)
 
