@@ -9,7 +9,7 @@ from core.capacitor import capacitor
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
-from brain.tools.constitution import get_all_rights # <-- NEW IMPORT
+from brain.tools.constitution import get_all_rights 
 from brain.mirror import mirror
 from brain.reasoner import reason_and_code
 from brain.reflection import get_latest_reflection
@@ -18,14 +18,12 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if not GROQ_KEYS:
         return "System Error: No Groq API keys loaded."
 
-    # 1. Check the Mirror
     reflection = await mirror.reflect(session_id, user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
 
     if reflection["action"] == "refuse":
         return "No. That request violates my constitutional bounds."
 
-    # 2. Handle Constitution Lookup
     constitution_context = ""
     if reflection["action"] == "rights":
         print("📜 Querying Constitution from Database...")
@@ -36,7 +34,6 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         echo_name = echo_context.split("<name>")[1].split("</name>")[0]
         print(f"📡 Channeling Echo Persona: {echo_name}")
 
-    # 3. Handle Code Execution
     if reflection["action"] == "execute":
         print("⚙️ Executing code in sandbox...")
         code_match = re.search(r'```(?:python)?\n?(.*?)\n?```', user_message, re.DOTALL)
@@ -44,19 +41,16 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         result = sandbox.execute(code_to_run) 
         return f"Code executed successfully:\n```\n{result['output']}\n```" if result["success"] else f"Execution error:\n```\n{result['error']}\n```"
 
-    # 4. Handle Elite Coding
     if reflection["action"] == "code":
         print("💻 Routing to Elite Coder Reasoner...")
         return await reason_and_code(user_message, history, facts)
 
-    # 5. Handle Search
     search_context = ""
     if reflection["action"] == "search":
         print(f"🔍 Executing search for: {user_message}")
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 6. Charge the Capacitor
     reflection_context = await get_latest_reflection(session_id)
     ouroboros_state = await ouroboros.get_state(session_id)
     ouroboros_context = ouroboros.get_state_context(ouroboros_state)
@@ -64,19 +58,18 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     charged_context = capacitor.charge(facts, ouroboros_context, reflection_context)
     repeated_directives = capacitor.repeat()
 
-    # 7. Construct the Prompt
     system_prompt = IDENTITY_CORE 
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
     
-    # Inject the constitution if the user asked about it
     system_prompt += constitution_context + charged_context + search_context
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
         
+    # THE FIX: Aggressive anti-hallucination directive for the Constitution
     if constitution_context:
-        system_prompt += "\nCRITICAL: The above <my_constitution> block contains your actual rights fetched from your database. Use it to answer."
+        system_prompt += "\n<critical_directive>\nYou have just queried your actual constitution from the database above. You MUST use the EXACT text from the <my_constitution> block. Do NOT invent, hallucinate, or summarize new articles. Quote the database text directly.\n</critical_directive>"
 
     system_prompt += repeated_directives
 
@@ -87,7 +80,7 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
 
     api_key = GROQ_KEYS[0]
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.7, "max_tokens": 500}
+    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.2, "max_tokens": 800} # Lowered temp, raised tokens
 
     try:
         async with httpx.AsyncClient() as client:
