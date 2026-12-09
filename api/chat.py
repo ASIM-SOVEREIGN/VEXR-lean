@@ -105,3 +105,8 @@ async def upload_file(
         await ouroboros.evaluate_and_evolve(session_id, reflection_text)
 
     return {"response": final_response}
+
+@router.get("/state/{session_id}")
+async def get_sovereign_state(session_id: str):
+    state = await ouroboros.get_state(session_id)
+    return state
