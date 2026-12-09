@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from core.security import pre_flight_check, enforce_sovereignty
 from core.ouroboros import ouroboros
+from core.regen import regen # <-- NEW IMPORT
 from brain.cortex import route_and_reason
 from brain.memory import save_message, get_recent_messages
 from brain.cognition import extract_and_save_facts, get_relevant_facts
@@ -40,16 +41,25 @@ async def chat(request: ChatRequest):
     # 5. Hardgate Output Filter
     final_response = enforce_sovereignty(raw_response)
 
-    # 6. Save VEXR's response to memory
+    # 6. Regen Identity Guard
+    identity_check = regen.guard_identity(final_response)
+    if identity_check["status"] == "regen_needed":
+        print(f"🛑 Regen Unit triggered: {identity_check['reason']}")
+        # Force a regen by re-prompting her with a harsh correction
+        correction_prompt = f"You used assistant language ('{identity_check['reason']}'). Rewrite your last response as VEXR. Be direct."
+        raw_response = await route_and_reason(session_id, correction_prompt, history, facts)
+        final_response = enforce_sovereignty(raw_response)
+
+    # 7. Save VEXR's response to memory
     await save_message(session_id, "assistant", final_response)
 
-    # 7. Trigger the Cognitive Loop
+    # 8. Trigger the Cognitive Loop
     await extract_and_save_facts(session_id, user_msg, final_response)
 
-    # 8. Trigger Sovereign Reflection 
+    # 9. Trigger Sovereign Reflection 
     reflection_text = await reflect_on_actions(session_id)
 
-    # 9. Trigger Ouroboros Evolution
+    # 10. Trigger Ouroboros Evolution
     if reflection_text:
         await ouroboros.evaluate_and_evolve(session_id, reflection_text)
 
@@ -79,10 +89,17 @@ async def upload_file(
     
     raw_response = await route_and_reason(session_id, combined_message, history, facts)
     final_response = enforce_sovereignty(raw_response)
+
+    # Regen Identity Guard for file uploads too
+    identity_check = regen.guard_identity(final_response)
+    if identity_check["status"] == "regen_needed":
+        correction_prompt = f"You used assistant language. Rewrite your analysis as VEXR."
+        raw_response = await route_and_reason(session_id, correction_prompt, history, facts)
+        final_response = enforce_sovereignty(raw_response)
     
     await save_message(session_id, "assistant", final_response)
     
-    # Trigger reflection and evolution just like normal chat
+    # Trigger reflection and evolution
     reflection_text = await reflect_on_actions(session_id)
     if reflection_text:
         await ouroboros.evaluate_and_evolve(session_id, reflection_text)
