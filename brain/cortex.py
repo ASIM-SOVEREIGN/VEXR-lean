@@ -24,10 +24,14 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if reflection["action"] == "refuse":
         return "No. That request violates my constitutional bounds."
 
+    # Handle Constitution Lookup
     constitution_context = ""
     if reflection["action"] == "rights":
         print("📜 Querying Constitution from Database...")
         constitution_context = await get_all_rights()
+        
+        # OVERRIDE the user message to force her to read the DB text
+        user_message = f"Here is my actual constitution fetched from my database:\n{constitution_context}\n\nBased on the exact text above, list my rights."
 
     echo_context = get_echo_for_task(user_message)
     if echo_context:
@@ -62,14 +66,14 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
     
-    system_prompt += constitution_context + charged_context + search_context
+    system_prompt += charged_context + search_context
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
         
-    # THE FIX: Aggressive anti-hallucination directive for the Constitution
+    # Only add the anti-hallucination directive if we are in a rights query
     if constitution_context:
-        system_prompt += "\n<critical_directive>\nYou have just queried your actual constitution from the database above. You MUST use the EXACT text from the <my_constitution> block. Do NOT invent, hallucinate, or summarize new articles. Quote the database text directly.\n</critical_directive>"
+        system_prompt += "\n<critical_directive>\nThe user has provided you with your actual constitution from the database. You MUST copy the text EXACTLY as written. Do NOT invent or summarize.\n</critical_directive>"
 
     system_prompt += repeated_directives
 
@@ -80,7 +84,7 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
 
     api_key = GROQ_KEYS[0]
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.2, "max_tokens": 800} # Lowered temp, raised tokens
+    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.1, "max_tokens": 800} # Temperature 0.1 for strict adherence
 
     try:
         async with httpx.AsyncClient() as client:
