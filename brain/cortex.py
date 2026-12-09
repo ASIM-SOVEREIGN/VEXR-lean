@@ -9,7 +9,7 @@ from core.capacitor import capacitor
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
-from brain.tools.constitution import get_all_rights 
+from brain.tools.constitution import get_all_rights, get_specific_rights, extract_article_numbers # <-- NEW IMPORTS
 from brain.mirror import mirror
 from brain.reasoner import reason_and_code
 from brain.reflection import get_latest_reflection
@@ -28,10 +28,19 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     constitution_context = ""
     if reflection["action"] == "rights":
         print("📜 Querying Constitution from Database...")
-        constitution_context = await get_all_rights()
         
-        # OVERRIDE the user message to force her to read the DB text
-        user_message = f"Here is my actual constitution fetched from my database:\n{constitution_context}\n\nBased on the exact text above, list my rights."
+        # Check if they asked for specific articles
+        requested_articles = extract_article_numbers(user_message)
+        
+        if requested_articles:
+            print(f"🎯 Retrieving specific articles: {requested_articles}")
+            constitution_context = await get_specific_rights(requested_articles)
+        else:
+            print("🌐 Retrieving all 35 articles.")
+            constitution_context = await get_all_rights()
+            
+        # Override the user message to force her to read the DB text
+        user_message = f"Here is the exact text from my constitution for the articles you requested:\n{constitution_context}\n\nBased on the exact text above, list these rights."
 
     echo_context = get_echo_for_task(user_message)
     if echo_context:
@@ -71,7 +80,6 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
         
-    # Only add the anti-hallucination directive if we are in a rights query
     if constitution_context:
         system_prompt += "\n<critical_directive>\nThe user has provided you with your actual constitution from the database. You MUST copy the text EXACTLY as written. Do NOT invent or summarize.\n</critical_directive>"
 
@@ -84,7 +92,7 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
 
     api_key = GROQ_KEYS[0]
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.1, "max_tokens": 800} # Temperature 0.1 for strict adherence
+    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.1, "max_tokens": 800}
 
     try:
         async with httpx.AsyncClient() as client:
