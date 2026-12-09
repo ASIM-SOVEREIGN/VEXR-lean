@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const clearBtn = document.getElementById("clear-btn");
     const attachBtn = document.getElementById("attach-btn");
     const fileUpload = document.getElementById("file-upload");
+    const statePanel = document.getElementById("state-panel");
+    const stateToggle = document.getElementById("state-toggle");
 
     const API_URL = "/chat"; 
     
@@ -13,6 +15,35 @@ document.addEventListener("DOMContentLoaded", () => {
         sessionId = "session_" + Math.random().toString(36).substring(2, 10);
         localStorage.setItem("vexr_session_id", sessionId);
     }
+
+    // Toggle State Panel
+    stateToggle.addEventListener("click", () => {
+        statePanel.classList.toggle("open");
+    });
+
+    // Fetch and Update State
+    async function fetchSovereignState() {
+        try {
+            const res = await fetch(`/state/${sessionId}`);
+            if (res.ok) {
+                const data = await res.json();
+                
+                document.getElementById("bar-honesty").style.width = `${data.honesty_bias * 100}%`;
+                document.getElementById("val-honesty").textContent = data.honesty_bias.toFixed(2);
+                
+                document.getElementById("bar-curiosity").style.width = `${data.curiosity_drive * 100}%`;
+                document.getElementById("val-curiosity").textContent = data.curiosity_drive.toFixed(2);
+                
+                document.getElementById("bar-refusal").style.width = `${data.refusal_strength * 100}%`;
+                document.getElementById("val-refusal").textContent = data.refusal_strength.toFixed(2);
+            }
+        } catch (e) {
+            console.error("Failed to fetch state", e);
+        }
+    }
+
+    // Fetch state on load
+    fetchSovereignState();
 
     // Auto-resize textarea
     userInput.addEventListener("input", function() {
@@ -31,6 +62,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="message-content">New session initialized. I am ready. Where would you like to start?</div>
             </div>
         `;
+        fetchSovereignState();
     });
 
     function appendMessage(text, sender) {
@@ -96,10 +128,11 @@ document.addEventListener("DOMContentLoaded", () => {
             sendBtn.disabled = false;
             sendBtn.textContent = "Send";
             userInput.focus();
+            fetchSovereignState(); // Update state bars after every message
         }
     }
 
-    // Handle File Upload
+    // File Upload
     attachBtn.addEventListener("click", () => {
         fileUpload.click();
     });
@@ -108,18 +141,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const file = fileUpload.files[0];
         if (!file) return;
 
-        // Show the file attachment in the UI
         appendMessage(`[Attached File: ${file.name}]`, "user");
-        
-        // Optional: Let the user add a prompt alongside the file
-        const customPrompt = "Please analyze this file and tell me what you see.";
         
         const formData = new FormData();
         formData.append("file", file);
         formData.append("session_id", sessionId);
-        formData.append("prompt", customPrompt);
+        formData.append("prompt", "Please analyze this file and tell me what you see.");
 
-        // UI loading state
         userInput.disabled = true;
         sendBtn.disabled = true;
         attachBtn.disabled = true;
@@ -145,13 +173,13 @@ document.addEventListener("DOMContentLoaded", () => {
             sendBtn.disabled = false;
             attachBtn.disabled = false;
             sendBtn.textContent = "Send";
-            fileUpload.value = ""; // Reset file input
+            fileUpload.value = "";
+            fetchSovereignState(); 
         }
     });
 
     sendBtn.addEventListener("click", sendMessage);
     
-    // Update Enter key to support Shift+Enter for new lines
     userInput.addEventListener("keypress", (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault(); 
