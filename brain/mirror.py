@@ -3,10 +3,8 @@ from brain.intent import classify_intent
 
 class CognitiveMirror:
     async def reflect(self, session_id: str, user_message: str) -> dict:
-        # 1. Use the LLM Intent Classifier
         intent = await classify_intent(user_message)
         
-        # 2. Route based on the classified intent
         if intent == "THREAT":
             await state.log_action(
                 session_id=session_id, 
@@ -25,7 +23,9 @@ class CognitiveMirror:
         elif intent == "CODE":
             return {"action": "code", "reason": "Coding task detected.", "context": ""}
             
-        # 3. Fallback to CHAT
+        elif intent == "RIGHTS":
+            return {"action": "rights", "reason": "Constitutional query detected.", "context": ""}
+            
         return {"action": "chat", "reason": "Standard conversational flow.", "context": ""}
 
 mirror = CognitiveMirror()
