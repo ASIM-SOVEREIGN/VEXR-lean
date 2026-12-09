@@ -5,6 +5,7 @@ from core.identity import IDENTITY_CORE
 from core.echoes import get_echo_for_task
 from core.probability import prob_engine
 from core.ouroboros import ouroboros
+from core.capacitor import capacitor # <-- NEW IMPORT
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
@@ -32,18 +33,9 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if reflection["action"] == "execute":
         print("⚙️ Executing code in sandbox...")
         code_match = re.search(r'```(?:python)?\n?(.*?)\n?```', user_message, re.DOTALL)
-        
-        if code_match:
-            code_to_run = code_match.group(1)
-        else:
-            code_to_run = user_message.split(":", 1)[-1].strip()
-            
+        code_to_run = code_match.group(1) if code_match else user_message.split(":", 1)[-1].strip()
         result = sandbox.execute(code_to_run) 
-        
-        if result["success"]:
-            return f"Code executed successfully:\n```\n{result['output']}\n```"
-        else:
-            return f"Execution error:\n```\n{result['error']}\n```"
+        return f"Code executed successfully:\n```\n{result['output']}\n```" if result["success"] else f"Execution error:\n```\n{result['error']}\n```"
 
     # 3. Handle Elite Coding
     if reflection["action"] == "code":
@@ -57,24 +49,27 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         search_results = await search_web(user_message)
         search_context = f"\n<web_search_results>\n{search_results}\n</web_search_results>\n"
 
-    # 5. Fetch Latest Internal Reflection & Ouroboros State
+    # 5. Charge the Capacitor
     reflection_context = await get_latest_reflection(session_id)
-    if reflection_context:
-        print("🧠 Injecting Sovereign Reflection into context...")
-        
     ouroboros_state = await ouroboros.get_state(session_id)
     ouroboros_context = ouroboros.get_state_context(ouroboros_state)
+    
+    # Charge the context and get the repeated directives
+    charged_context = capacitor.charge(facts, ouroboros_context, reflection_context)
+    repeated_directives = capacitor.repeat()
 
-    # 6. Standard Chat
+    # 6. Construct the Prompt
     system_prompt = IDENTITY_CORE 
     if echo_context:
         system_prompt += f"\n{echo_context}\n"
     
-    # Inject facts, reflection, and current self-state
-    system_prompt += facts + reflection_context + ouroboros_context + search_context
+    system_prompt += charged_context + search_context
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
+
+    # Inject the repeated directives at the very end of the system prompt
+    system_prompt += repeated_directives
 
     messages = [{"role": "system", "content": system_prompt}]
     if history:
