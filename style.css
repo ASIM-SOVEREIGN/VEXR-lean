@@ -38,18 +38,26 @@ body {
     position: relative;
 }
 
-/* --- THE CINEMATIC BACKGROUND --- */
+/* --- PROCEDURAL CSS CLOCK BACKGROUND --- */
 .cinematic-bg {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    /* Using the URL-encoded filename you provided */
-    background-image: url('download%20(1)~2.jpeg');
+    z-index: 0;
+    background-color: #050505;
+    background-image: 
+        /* The radiating light rays */
+        conic-gradient(from 180deg at 50% 50%, transparent 0deg, rgba(255, 255, 255, 0.05) 10deg, transparent 20deg, transparent 40deg, rgba(255, 255, 255, 0.03) 50deg, transparent 60deg, transparent 80deg, rgba(255, 255, 255, 0.06) 90deg, transparent 100deg, transparent 120deg, rgba(255, 255, 255, 0.02) 130deg, transparent 140deg, transparent 160deg, rgba(255, 255, 255, 0.04) 170deg, transparent 180deg, transparent 200deg, rgba(255, 255, 255, 0.03) 210deg, transparent 220deg, transparent 240deg, rgba(255, 255, 255, 0.05) 250deg, transparent 260deg, transparent 280deg, rgba(255, 255, 255, 0.02) 290deg, transparent 300deg, transparent 320deg, rgba(255, 255, 255, 0.04) 330deg, transparent 340deg, transparent 360deg),
+        /* The giant clock dials and gears */
+        repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 100px, rgba(255, 255, 255, 0.03) 101px, rgba(255, 255, 255, 0.03) 102px),
+        repeating-radial-gradient(circle at 50% 50%, transparent 0, transparent 200px, rgba(0, 0, 0, 0.5) 201px, rgba(0, 0, 0, 0.5) 210px),
+        repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg, transparent 5deg, rgba(255,255,255,0.02) 5.5deg, transparent 6deg),
+        /* The dark vignette to keep the edges black */
+        radial-gradient(circle at 50% 50%, transparent 20%, #050505 90%);
     background-size: cover;
     background-position: center;
-    z-index: 0;
 }
 
 /* --- THE FLOATING GLASS PANE --- */
