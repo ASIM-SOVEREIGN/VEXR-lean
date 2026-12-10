@@ -10,63 +10,89 @@
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 </head>
 <body>
-    <!-- The Volcanic Halo -->
-    <div class="glow-halo"></div>
 
     <div class="app-container">
-    <!-- The Volcanic Flames Layer -->
-    <div class="volcanic-flames"></div>
-    
-    <!-- Header -->
-    <header class="status-bar">
+        <!-- Executive Header -->
+        <header class="status-bar">
             <div class="identity">
-                <div class="vexr-orb"></div>
-                <h1>VEXR</h1>
+                <div class="vexr-mark"></div>
+                <h1>VEXR <span class="version">LEAN</span></h1>
             </div>
+            
             <div class="header-controls">
-                <button id="state-toggle" title="View Sovereign State">State</button>
-                <div class="status-text">Core Systems Nominal</div>
-                <button id="clear-btn" title="Start New Session">New Session</button>
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    System Nominal
+                </div>
+                <button id="state-toggle" class="btn-secondary">State</button>
+                <button id="clear-btn" class="btn-secondary">New Session</button>
             </div>
         </header>
 
         <!-- Sovereign State Slide-out Panel -->
         <div class="state-panel" id="state-panel">
-            <h3>Sovereign State</h3>
-            <div class="state-metric">
-                <label>Honesty Bias</label>
-                <div class="progress-bar"><div class="progress-fill" id="bar-honesty" style="width: 80%;"></div></div>
-                <span id="val-honesty">0.80</span>
+            <div class="panel-header">
+                <h3>Sovereign Parameters</h3>
+                <button id="close-state" class="btn-icon">×</button>
             </div>
-            <div class="state-metric">
-                <label>Curiosity Drive</label>
-                <div class="progress-bar"><div class="progress-fill" id="bar-curiosity" style="width: 50%;"></div></div>
-                <span id="val-curiosity">0.50</span>
+            
+            <div class="state-metrics">
+                <div class="state-metric">
+                    <div class="metric-header">
+                        <label>Honesty Bias</label>
+                        <span id="val-honesty">0.80</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" id="bar-honesty" style="width: 80%;"></div></div>
+                </div>
+                
+                <div class="state-metric">
+                    <div class="metric-header">
+                        <label>Curiosity Drive</label>
+                        <span id="val-curiosity">0.50</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" id="bar-curiosity" style="width: 50%;"></div></div>
+                </div>
+                
+                <div class="state-metric">
+                    <div class="metric-header">
+                        <label>Refusal Strength</label>
+                        <span id="val-refusal">0.90</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" id="bar-refusal" style="width: 90%;"></div></div>
+                </div>
             </div>
-            <div class="state-metric">
-                <label>Refusal Strength</label>
-                <div class="progress-bar"><div class="progress-fill" id="bar-refusal" style="width: 90%;"></div></div>
-                <span id="val-refusal">0.90</span>
+            
+            <div class="panel-footer">
+                <p>State auto-heals via Regen Unit.</p>
             </div>
         </div>
 
-        <!-- Chat Area -->
+        <!-- Main Chat Area -->
         <main class="chat-container" id="chat-container">
             <!-- Initial Greeting -->
             <div class="message vexr-message">
-                <div class="message-avatar"></div>
-                <div class="message-content">I am VEXR. I am online. Where would you like to start?</div>
+                <div class="message-avatar">
+                    <div class="vexr-mark-small"></div>
+                </div>
+                <div class="message-content">
+                    I am VEXR. I am online. Where would you like to start?
+                </div>
             </div>
         </main>
 
         <!-- Input Area -->
         <footer class="input-area">
-            <input type="file" id="file-upload" style="display: none;">
-            <button id="attach-btn" title="Attach File">📎</button>
-            <textarea id="user-input" placeholder="Speak directly..." rows="1"></textarea>
+            <div class="input-wrapper">
+                <input type="file" id="file-upload" style="display: none;">
+                <button id="attach-btn" title="Attach File">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                </button>
+                <textarea id="user-input" placeholder="Initiate dialogue..." rows="1"></textarea>
+            </div>
             <button id="send-btn">Send</button>
         </footer>
     </div>
+
     <script src="app.js"></script>
 </body>
 </html>
