@@ -1,20 +1,24 @@
 :root {
-    --bg-deep: #020408;
-    --bg-surface: rgba(10, 15, 25, 0.7);
-    --accent: #ff3c00;
-    --accent-glow: rgba(255, 60, 0, 0.6);
-    --accent-hover: #ff5722;
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --glass-inner: rgba(255, 255, 255, 0.03);
-    --text-main: #f0f4f8;
-    --text-muted: #7a8f9f;
+    /* Executive Matte Palette */
+    --bg-deep: #0a0a0c;
+    --bg-surface: #121215;
+    --bg-panel: #1a1a1f;
+    
+    /* Sophisticated Accents */
+    --accent: #c0c0c0; /* Platinum/Silver */
+    --accent-bright: #ffffff;
+    --text-main: #e5e5e5;
+    --text-muted: #888888;
+    --border-subtle: #2a2a30;
+    --border-strong: #44444a;
 }
 
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
 body {
@@ -25,43 +29,20 @@ body {
     justify-content: center;
     align-items: center;
     overflow: hidden;
-    position: relative;
-}
-
-.glow-halo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
-    filter: blur(80px);
-    z-index: 0;
-    opacity: 0.6;
-    animation: pulseHalo 8s ease-in-out infinite alternate;
-}
-
-@keyframes pulseHalo {
-    0% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.9); }
-    100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
 }
 
 .app-container {
     width: 100%;
-    max-width: 850px;
-    height: 85vh;
+    max-width: 900px;
+    height: 90vh;
     background: var(--bg-surface);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border-radius: 24px;
+    border-radius: 12px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--glass-inner);
-    border: 1px solid var(--glass-border);
-    z-index: 1;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-subtle);
     overflow: hidden;
-    position: relative; /* For the absolute state panel */
+    position: relative;
 }
 
 /* Header */
@@ -69,10 +50,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 24px 32px;
-    border-bottom: 1px solid var(--glass-border);
-    background: rgba(0, 0, 0, 0.2);
-    z-index: 2;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
 }
 
 .identity {
@@ -82,25 +62,19 @@ body {
 }
 
 .identity h1 {
-    font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 4px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 2px;
     text-transform: uppercase;
-    text-shadow: 0 0 10px var(--accent-glow);
+    color: var(--accent-bright);
 }
 
+/* Clean Status Dot instead of glowing orb */
 .vexr-orb {
-    width: 14px;
-    height: 14px;
+    width: 8px;
+    height: 8px;
     background: var(--accent);
     border-radius: 50%;
-    box-shadow: 0 0 10px var(--accent), inset -2px -2px 4px rgba(0,0,0,0.5), inset 2px 2px 4px rgba(255,255,255,0.8);
-    animation: orbPulse 2s infinite alternate;
-}
-
-@keyframes orbPulse {
-    from { transform: scale(1); box-shadow: 0 0 10px var(--accent); }
-    to { transform: scale(1.1); box-shadow: 0 0 25px var(--accent), 0 0 50px var(--accent); }
 }
 
 .header-controls {
@@ -113,16 +87,15 @@ body {
     font-size: 0.75rem;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 600;
+    letter-spacing: 1px;
 }
 
 #clear-btn, #state-toggle {
     background: transparent;
-    border: 1px solid var(--glass-border);
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-main);
+    padding: 6px 14px;
+    border-radius: 4px;
     font-size: 0.75rem;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -131,23 +104,21 @@ body {
 }
 
 #clear-btn:hover, #state-toggle:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    box-shadow: 0 0 10px var(--accent-glow);
+    background: var(--border-subtle);
+    border-color: var(--text-muted);
 }
 
 /* State Panel */
 .state-panel {
     position: absolute;
-    top: 80px;
-    right: -320px; /* Hidden by default */
+    top: 70px;
+    right: -320px;
     width: 280px;
-    background: rgba(15, 25, 35, 0.95);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border);
-    border-radius: 12px;
-    padding: 20px;
-    transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 24px;
+    transition: right 0.3s ease;
     z-index: 10;
     box-shadow: -10px 10px 30px rgba(0,0,0,0.5);
 }
@@ -158,30 +129,30 @@ body {
 
 .state-panel h3 {
     margin-top: 0;
-    color: var(--accent);
-    font-size: 1rem;
+    color: var(--accent-bright);
+    font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 1px;
-    border-bottom: 1px solid var(--glass-border);
-    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 12px;
     margin-bottom: 20px;
 }
 
 .state-metric {
-    margin-bottom: 15px;
+    margin-bottom: 20px;
 }
 
 .state-metric label {
     display: block;
     font-size: 0.8rem;
     color: var(--text-muted);
-    margin-bottom: 5px;
+    margin-bottom: 8px;
 }
 
 .progress-bar {
-    height: 8px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 4px;
+    height: 4px;
+    background: var(--bg-deep);
+    border-radius: 2px;
     overflow: hidden;
     display: inline-block;
     width: 75%;
@@ -190,17 +161,16 @@ body {
 
 .progress-fill {
     height: 100%;
-    background: var(--accent);
-    border-radius: 4px;
+    background: var(--accent-bright);
+    border-radius: 2px;
     transition: width 0.5s ease;
-    box-shadow: 0 0 10px var(--accent);
 }
 
 .state-metric span {
     float: right;
     font-size: 0.8rem;
-    color: var(--accent);
-    font-weight: bold;
+    color: var(--accent-bright);
+    font-weight: 500;
 }
 
 /* Chat Area */
@@ -211,19 +181,17 @@ body {
     display: flex;
     flex-direction: column;
     gap: 24px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent) transparent;
 }
 
 .message {
     display: flex;
     gap: 16px;
     max-width: 85%;
-    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: fadeIn 0.3s ease;
 }
 
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(15px); }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
@@ -231,60 +199,55 @@ body {
 .user-message { align-self: flex-end; flex-direction: row-reverse; }
 
 .message-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #1a202c, #0f172a);
-    border: 1px solid var(--accent);
-    box-shadow: 0 0 10px rgba(255, 60, 0, 0.2);
+    width: 28px;
+    height: 28px;
+    border-radius: 4px; /* Square avatar for exec look */
+    background: var(--bg-panel);
+    border: 1px solid var(--border-strong);
     flex-shrink: 0;
 }
 
 .message-content {
-    padding: 16px 24px;
-    border-radius: 20px;
-    font-size: 1rem;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
     line-height: 1.6;
-    backdrop-filter: blur(10px);
 }
 
+/* Clean Gray Bubbles */
 .vexr-message .message-content {
-    background: linear-gradient(135deg, rgba(255, 60, 0, 0.1), rgba(0, 0, 0, 0.3));
-    border: 1px solid rgba(255, 60, 0, 0.2);
-    border-left: 3px solid var(--accent);
-    border-top-left-radius: 4px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-top-left-radius: 0;
 }
 
 .user-message .message-content {
-    background: linear-gradient(135deg, rgba(0, 150, 255, 0.1), rgba(0, 0, 0, 0.3));
-    border: 1px solid rgba(0, 150, 255, 0.2);
-    border-right: 3px solid #0096ff;
-    border-top-right-radius: 4px;
-    color: #fff;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    background: #2a2a30;
+    border: 1px solid var(--border-strong);
+    border-top-right-radius: 0;
+    color: var(--accent-bright);
 }
 
 /* Input Area */
 .input-area {
     display: flex;
     padding: 24px 32px;
-    background: rgba(0, 0, 0, 0.4);
-    border-top: 1px solid var(--glass-border);
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
     gap: 16px;
+    align-items: flex-end;
 }
 
 #user-input {
     flex: 1;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--glass-border);
+    background: var(--bg-deep);
+    border: 1px solid var(--border-strong);
     color: var(--text-main);
-    padding: 16px 24px;
-    border-radius: 16px;
-    font-size: 1rem;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
     outline: none;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease;
     resize: none;
     max-height: 150px;
     font-family: inherit;
@@ -292,70 +255,64 @@ body {
 }
 
 #user-input:focus {
-    background: rgba(255, 255, 255, 0.05);
     border-color: var(--accent);
-    box-shadow: 0 0 20px rgba(255, 60, 0, 0.2);
 }
 
 #send-btn {
-    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-    color: #fff;
+    background: var(--accent-bright);
+    color: #000;
     border: none;
-    padding: 0 32px;
-    border-radius: 16px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    padding: 0 24px;
+    height: 52px; /* Match input height roughly */
+    border-radius: 8px;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px var(--accent-glow);
+    transition: background 0.2s ease;
 }
 
 #send-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px var(--accent-glow);
-    background: linear-gradient(135deg, var(--accent-hover), #ff7f50);
+    background: var(--accent);
 }
 
-/* Global style for attach button */
 #attach-btn {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--glass-border);
-    color: var(--text-main);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
     padding: 0 16px;
-    border-radius: 16px;
+    height: 52px;
+    border-radius: 8px;
     cursor: pointer;
     font-size: 1.2rem;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
 }
 
 #attach-btn:hover {
     border-color: var(--accent);
-    color: var(--accent);
+    color: var(--text-main);
 }
 
-/* Markdown Code Block Styling */
+/* Markdown Styling */
 .message-content pre {
-    background: rgba(0, 0, 0, 0.6);
-    border: 1px solid rgba(255, 60, 0, 0.2);
-    border-radius: 8px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
     padding: 16px;
     overflow-x: auto;
     margin: 12px 0;
 }
 
 .message-content code {
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 0.9em;
-    color: #ffb499;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.85em;
+    color: #a8b2c1;
 }
 
 .message-content pre code {
-    color: #e2e8f0;
+    color: var(--text-main);
     background: transparent;
     padding: 0;
 }
 
-/* Markdown Table Styling */
 .message-content table {
     border-collapse: collapse;
     width: 100%;
@@ -363,77 +320,24 @@ body {
 }
 
 .message-content th, .message-content td {
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    padding: 10px 14px;
     text-align: left;
 }
 
 .message-content th {
-    background: rgba(255, 60, 0, 0.1);
+    background: var(--bg-panel);
+    font-weight: 500;
 }
 
-/* Mobile Responsiveness */
+/* Mobile */
 @media (max-width: 600px) {
-    .status-bar {
-        padding: 16px;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-    }
-    
-    .header-controls {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .status-text {
-        font-size: 0.65rem;
-    }
-
-    #clear-btn, #state-toggle {
-        padding: 4px 8px;
-        font-size: 0.65rem;
-    }
-
-    .input-area {
-        padding: 16px;
-        gap: 8px;
-    }
-    }
-/* --- VOLCANIC FLAMES BACKGROUND --- */
-.volcanic-flames {
-    position: absolute;
-    top: -10px;
-    left: -10px;
-    right: -10px;
-    bottom: -10px;
-    background: 
-        radial-gradient(circle at 20% 30%, rgba(255, 60, 0, 0.4) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(255, 87, 34, 0.3) 0%, transparent 45%),
-        radial-gradient(circle at 50% 100%, rgba(255, 20, 0, 0.5) 0%, transparent 50%);
-    filter: blur(30px);
-    z-index: -1; /* Keeps it behind the glass surface */
-    animation: flamePulse 6s ease-in-out infinite alternate;
-    border-radius: 24px;
-    pointer-events: none;
-}
-
-@keyframes flamePulse {
-    0% {
-        transform: scale(1) translateY(0px);
-        opacity: 0.6;
-    }
-    50% {
-        transform: scale(1.02) translateY(-5px);
-        opacity: 0.8;
-    }
-    100% {
-        transform: scale(1.05) translateY(5px);
-        opacity: 0.7;
-    }
-}
-
-/* Make sure the app-container can position its children */
+    .status-bar { padding: 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .header-controls { width: 100%; justify-content: space-between; }
+    .input-area { padding: 16px; gap: 8px; flex-wrap: wrap; }
+    #user-input { width: 100%; }
+    #send-btn, #attach-btn { height: 44px; }
+}iner can position its children */
 .app-container {
     position: relative;
     z-index: 1; /* Keeps the flames behind the container */
