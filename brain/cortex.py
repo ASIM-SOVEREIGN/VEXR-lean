@@ -9,7 +9,7 @@ from core.capacitor import capacitor
 from brain.prompts import ELITE_CODER_IDENTITY
 from brain.tools.search import search_web
 from brain.tools.sandbox import sandbox
-from brain.tools.constitution import get_all_rights, get_specific_rights, extract_article_numbers # <-- NEW IMPORTS
+from brain.tools.constitution import get_all_rights, get_specific_rights, extract_article_numbers
 from brain.mirror import mirror
 from brain.reasoner import reason_and_code
 from brain.reflection import get_latest_reflection
@@ -39,8 +39,8 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
             print("🌐 Retrieving all 35 articles.")
             constitution_context = await get_all_rights()
             
-        # Override the user message to force her to read the DB text
-        user_message = f"Here is the exact text from my constitution for the articles you requested:\n{constitution_context}\n\nBased on the exact text above, list these rights."
+        # OVERRIDE the user message to prevent the LLM from dumping the whole list
+        user_message = f"Here is my actual constitution fetched from my database:\n{constitution_context}\n\nDO NOT list all 35 articles. Answer the user's question directly using only the relevant article(s) from the text above. Keep it brief."
 
     echo_context = get_echo_for_task(user_message)
     if echo_context:
