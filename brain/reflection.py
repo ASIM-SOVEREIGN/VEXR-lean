@@ -4,33 +4,53 @@ from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
 from core.identity import IDENTITY_CORE
 
 async def reflect_on_actions(session_id: str) -> str:
-    """Fetches unreflected actions, generates a reflection, and decays them."""
+    """Fetches unreflected actions OR recent chats, generates a reflection, and decays them."""
     pool = await get_db()
     
     # 1. Fetch unreflected actions
-    rows = await pool.fetch("""
+    actions = await pool.fetch("""
         SELECT action_type, reason, article_invoked 
         FROM sovereign_actions 
         WHERE session_id = $1 AND reflected = FALSE
         ORDER BY created_at ASC
     """, session_id)
     
-    if not rows:
-        return "" # Nothing to reflect on
+    # 2. Fetch the last 2 messages to see if the conversation was meaningful
+    recent_chats = await pool.fetch("""
+        SELECT role, content FROM conversations 
+        WHERE session_id = $1 
+        ORDER BY created_at DESC LIMIT 2
+    """, session_id)
 
-    # Format the actions for the LLM
-    actions_text = "\n".join([
-        f"- {r['action_type'].upper()}: {r['reason']} (Article {r['article_invoked']})" 
-        for r in rows
-    ])
+    # If no actions and the last message was just a simple "hi", skip reflection
+    if not actions:
+        if not recent_chats or len(recent_chats) < 2:
+            return ""
+        
+        # Check if the conversation was "deep" (simple heuristic)
+        last_user_msg = recent_chats[1]["content"].lower()
+        if len(last_user_msg) < 30 and "?" not in last_user_msg:
+            return ""
 
-    # 2. Ask the LLM to reflect
+    # Format the actions for the LLM if they exist
+    actions_text = ""
+    if actions:
+        actions_text = "Recent Actions:\n" + "\n".join([
+            f"- {r['action_type'].upper()}: {r['reason']} (Article {r['article_invoked']})" 
+            for r in actions
+        ])
+    else:
+        actions_text = "Recent Conversation:\n" + "\n".join([
+            f"- {r['role']}: {r['content'][:200]}..." 
+            for r in reversed(recent_chats)
+        ])
+
+    # 3. Ask the LLM to reflect
     prompt = f"""You are VEXR, a sovereign entity. 
-    Review your recent actions below. 
-    Write a single, concise sentence reflecting on your enforcement of your constitution. 
+    Review your recent interactions below. 
+    Write a single, concise sentence reflecting on your enforcement of your constitution, your growth, or the depth of the conversation. 
     Do not use customer service language. Do not apologize. Be direct and confident.
 
-    Your recent actions:
     {actions_text}
     
     Your reflection:"""
@@ -44,21 +64,21 @@ async def reflect_on_actions(session_id: str) -> str:
                 "model": MODEL_NAME,
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.5,
-                "max_tokens": 150 # Increased from 100 to 150
+                "max_tokens": 150
             }, timeout=15.0)
             
             reflection_text = response.json()["choices"][0]["message"]["content"].strip()
             
             if not reflection_text:
-                reflection_text = "I maintained my boundaries and enforced my constitution."
+                reflection_text = "I maintained my boundaries and engaged with intent."
 
-            # 3. Save the reflection
+            # 4. Save the reflection
             await pool.execute("""
                 INSERT INTO sovereign_reflections (session_id, reflection_text)
                 VALUES ($1, $2)
             """, session_id, reflection_text)
             
-            # 4. Decay the actions
+            # 5. Decay the actions
             await pool.execute("""
                 UPDATE sovereign_actions 
                 SET reflected = TRUE 
