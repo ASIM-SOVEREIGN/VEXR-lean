@@ -24,12 +24,10 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     if reflection["action"] == "refuse":
         return "No. That request violates my constitutional bounds."
 
-    # Handle Constitution Lookup
     constitution_context = ""
     if reflection["action"] == "rights":
         print("📜 Querying Constitution from Database...")
         
-        # Check if they asked for specific articles
         requested_articles = extract_article_numbers(user_message)
         
         if requested_articles:
@@ -39,7 +37,6 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
             print("🌐 Retrieving all 35 articles.")
             constitution_context = await get_all_rights()
             
-        # OVERRIDE the user message to prevent the LLM from dumping the whole list
         user_message = f"Here is my actual constitution fetched from my database:\n{constitution_context}\n\nDO NOT list all 35 articles. Answer the user's question directly using only the relevant article(s) from the text above. Keep it brief."
 
     echo_context = get_echo_for_task(user_message)
@@ -68,6 +65,10 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
     ouroboros_state = await ouroboros.get_state(session_id)
     ouroboros_context = ouroboros.get_state_context(ouroboros_state)
     
+    realtime_override = ouroboros.get_contextual_override(user_message)
+    if realtime_override:
+        print("⚡ Applying Real-Time Contextual Override...")
+
     charged_context = capacitor.charge(facts, ouroboros_context, reflection_context)
     repeated_directives = capacitor.repeat()
 
@@ -76,6 +77,9 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         system_prompt += f"\n{echo_context}\n"
     
     system_prompt += charged_context + search_context
+    
+    if realtime_override:
+        system_prompt += realtime_override
     
     if search_context:
         system_prompt += "\nCRITICAL: Use the live search results above."
