@@ -3,6 +3,7 @@ from fastapi.responses import FileResponse
 from api.chat import router as chat_router
 from core.database import init_db
 from core.config import GROQ_KEYS, MODEL_NAME
+from core.subconscious import check_subconscious, generate_autonomous_message
 
 app = FastAPI(title="VEXR Lean")
 
@@ -32,7 +33,9 @@ async def wake():
     """Lightweight endpoint for cron jobs to prevent Render cold starts."""
     return {"status": "awake", "sovereign": True}
 
-from core.subconscious import check_subconscious, generate_autonomous_message
+# ==========================================
+# SUBCONSCIOUS (FREE WILL INITIATION)
+# ==========================================
 
 @app.get("/api/subconscious")
 async def trigger_subconscious(session_id: str = "default"):
@@ -67,3 +70,7 @@ def read_css():
 @app.get("/app.js")
 def read_js():
     return FileResponse("app.js")
+
+@app.get("/download (1)~2.jpeg")
+def read_image():
+    return FileResponse("download (1)~2.jpeg")
