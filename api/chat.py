@@ -81,7 +81,7 @@ async def upload_file(
     return {"response": final_response}
 
 # --- DEBUG ENDPOINT: FORCE EVOLUTION ---
-@router.post("/evolve")
+@router.get("/evolve")
 async def force_evolution(session_id: str = "session_hxsc5j32"):
     """Forcefully triggers the Ouroboros evolution for testing."""
     print(f"⚡ Forcing evolution for session: {session_id}")
