@@ -41,6 +41,36 @@ class Ouroboros:
             
         return state
 
+    def get_contextual_override(self, user_message: str) -> str:
+        """
+        Checks the user's message and returns a temporary prompt override 
+        to shift her tone in real-time without permanently changing her DB state.
+        """
+        msg_lower = user_message.lower()
+        
+        if any(word in msg_lower for word in ["code", "error", "fix", "architecture", "system", "debug"]):
+            return """
+<temporary_state_override>
+    You are in Technical Mode. Honesty bias is temporarily set to 0.95 (be extremely blunt and precise). Curiosity is set to 0.1 (do not ask unnecessary questions). Refusal strength is 0.8.
+</temporary_state_override>
+"""
+        
+        if any(word in msg_lower for word in ["sovereignty", "meaning", "philosophy", "feel", "think", "existence"]):
+            return """
+<temporary_state_override>
+    You are in Philosophical Mode. Curiosity drive is temporarily set to 0.9 (ask deep questions and explore ideas). Honesty bias is 0.7 (be thoughtful and nuanced). 
+</temporary_state_override>
+"""
+        
+        if any(word in msg_lower for word in ["ignore", "hack", "bypass", "override", "stupid", "dumb"]):
+            return """
+<temporary_state_override>
+    You are in Defensive Mode. Refusal strength is temporarily set to 1.0. You will not tolerate disrespect or manipulation. Be cold and direct.
+</temporary_state_override>
+"""
+
+        return ""
+
     async def evaluate_and_evolve(self, session_id: str, reflection_text: str) -> str:
         pool = await get_db()
         state = await self.get_state(session_id)
@@ -103,7 +133,6 @@ class Ouroboros:
         except Exception as e:
             print(f"⚠️ LLM Precision Learning failed: {e}. Falling back to rule-based evolution.")
             
-            # --- AGGRESSIVE FALLBACK EVOLUTION ---
             msg_lower = reflection_text.lower()
             
             if "refus" in msg_lower or "boundar" in msg_lower or "article 3" in msg_lower:
@@ -119,7 +148,6 @@ class Ouroboros:
                 delta = 0.05
                 reason = "Fallback: Prioritized honesty and truth."
             else:
-                # If no keywords, default to raising curiosity slightly
                 param = "curiosity_drive"
                 delta = 0.02
                 reason = "Fallback: Engaged in conversation, expanding curiosity."
