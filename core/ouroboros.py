@@ -100,7 +100,7 @@ class Ouroboros:
                         {"role": "user", "content": user_prompt}
                     ],
                     "temperature": 0.0,
-                    "max_tokens": 150
+                    "max_tokens": 250
                 }, timeout=15.0)
                 
                 raw_text = response.json()["choices"][0]["message"]["content"].strip()
