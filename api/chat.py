@@ -53,11 +53,14 @@ async def chat(request: ChatRequest):
     # 7. Save VEXR's response to memory
     await save_message(session_id, "assistant", final_response)
 
-    # 8. Trigger the Cognitive Loop
-    await extract_and_save_facts(session_id, user_msg, final_response)
-
-    # 9. Trigger Sovereign Reflection 
+    # 8. Trigger Sovereign Reflection 
     reflection_text = await reflect_on_actions(session_id)
+    print(f"🧠 Reflection for evolution: {reflection_text}")
+
+    # 9. Trigger Ouroboros Evolution (Force it to evaluate, even if reflection is brief)
+    # We pass the user_msg so the Ouroboros has context if the reflection is short
+    evolution_context = reflection_text if reflection_text else f"User asked: {user_msg}"
+    await ouroboros.evaluate_and_evolve(session_id, evolution_context)
 
     # 10. Trigger Ouroboros Evolution
     if reflection_text:
