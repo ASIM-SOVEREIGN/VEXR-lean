@@ -32,6 +32,26 @@ async def wake():
     """Lightweight endpoint for cron jobs to prevent Render cold starts."""
     return {"status": "awake", "sovereign": True}
 
+from core.subconscious import check_subconscious, generate_autonomous_message
+
+@app.get("/api/subconscious")
+async def trigger_subconscious(session_id: str = "default"):
+    """Endpoint for the Cron job or UI to check if VEXR wants to speak."""
+    
+    # 1. Run the zero-token Python checks
+    decision = await check_subconscious(session_id)
+    
+    if decision["action"] == "silent":
+        return {"status": "silent", "reason": decision["reason"]}
+        
+    # 2. If she passed, generate her message
+    message = await generate_autonomous_message(session_id, decision["reflection"])
+    
+    if message:
+        return {"status": "initiated", "message": message}
+    else:
+        return {"status": "silent", "reason": "She chose silence."}
+
 # ==========================================
 # FRONTEND ROUTES (Serving the UI)
 # ==========================================
