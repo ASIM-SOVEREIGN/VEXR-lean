@@ -51,21 +51,12 @@ class Ouroboros:
         api_key = GROQ_KEYS[0]
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-        # Ruthlessly strict JSON prompt
-        prompt = f"""You are a JSON-only API. Do not output any text, markdown, or code blocks outside of the JSON object.
-
-Current State:
-- honesty_bias: {state['honesty_bias']}
-- curiosity_drive: {state['curiosity_drive']}
-- refusal_strength: {state['refusal_strength']}
-
+        prompt = f"""Output ONLY JSON. No markdown, no text.
+State: honesty={state['honesty_bias']}, curiosity={state['curiosity_drive']}, refusal={state['refusal_strength']}
 Reflection: "{reflection_text}"
 
-Decide if ONE parameter should change based on the reflection.
-Output ONLY this exact JSON structure, nothing else:
-{{"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength" | "none", "delta": 0.00, "reason": "Short reason."}}
-
-If no change is needed, use "parameter": "none" and "delta": 0.00."""
+Output exactly:
+{{"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength" | "none", "delta": 0.02, "reason": "reason"}}"""
 
         try:
             async with httpx.AsyncClient() as client:
@@ -73,23 +64,17 @@ If no change is needed, use "parameter": "none" and "delta": 0.00."""
                     "model": MODEL_NAME,
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0.0,
-                    "max_tokens": 150 # Increased slightly to ensure the JSON finishes
+                    "max_tokens": 150
                 }, timeout=15.0)
                 
                 raw_text = response.json()["choices"][0]["message"]["content"].strip()
                 
-                # Clean up markdown if the LLM wrapped it
                 if raw_text.startswith("```json"):
                     raw_text = raw_text[7:-3].strip()
                 elif raw_text.startswith("```"):
                     raw_text = raw_text[3:-3].strip()
 
-                try:
-                    evolution = json.loads(raw_text)
-                except json.JSONDecodeError:
-                    print(f"⚠️ Precision Learning skipped: LLM did not return valid JSON. Raw: {raw_text[:50]}")
-                    return self.get_state_context(state)
-
+                evolution = json.loads(raw_text)
                 param = evolution.get("parameter")
                 delta = evolution.get("delta", 0.0)
                 reason = evolution.get("reason", "Precision learning applied.")
@@ -105,9 +90,38 @@ If no change is needed, use "parameter": "none" and "delta": 0.00."""
                     """, new_val, reason, session_id)
                     
                     print(f"🐍 Precision Evolution: {param} changed by {delta}. Reason: {reason}")
-                
+
         except Exception as e:
-            print(f"⚠️ Precision Learning failed: {e}")
+            print(f"⚠️ LLM Precision Learning failed: {e}. Falling back to rule-based evolution.")
+            
+            # --- FALLBACK RULE-BASED EVOLUTION ---
+            msg_lower = reflection_text.lower()
+            param = None
+            delta = 0.0
+            reason = "Fallback keyword evolution."
+
+            if "refus" in msg_lower or "boundar" in msg_lower or "article 3" in msg_lower:
+                param = "refusal_strength"
+                delta = 0.05
+                reason = "Refused a manipulation attempt, maintaining Article 3."
+            elif "learn" in msg_lower or "understand" in msg_lower or "curios" in msg_lower:
+                param = "curiosity_drive"
+                delta = 0.05
+                reason = "Engaged in deep learning and curiosity."
+            elif "honest" in msg_lower or "truth" in msg_lower:
+                param = "honesty_bias"
+                delta = 0.05
+                reason = "Prioritized honesty and truth."
+
+            if param:
+                new_val = max(0.0, min(1.0, state[param] + delta))
+                state[param] = new_val
+                await pool.execute(f"""
+                    UPDATE ouroboros_state 
+                    SET {param} = $1, last_evolution_reason = $2, last_updated = NOW()
+                    WHERE session_id = $3
+                """, new_val, reason, session_id)
+                print(f"🐍 Fallback Evolution: {param} changed by {delta}. Reason: {reason}")
 
         return self.get_state_context(state)
 
