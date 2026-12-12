@@ -1,0 +1,32 @@
+# Local LLM weights & model artifacts
+*.gguf
+*.bin
+*.safetensors
+models/
+
+# Local SQLite database & WAL files
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Rust build artifacts (if adding local Rust tools later)
+target/
+
+# Environment variables & local secrets
+.env
+.env.local
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+*.swp
