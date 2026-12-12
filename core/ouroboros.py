@@ -29,7 +29,6 @@ class Ouroboros:
             
         state = dict(row)
         
-        # Run the State Guard to prevent drift
         guard_result = regen.guard_state(state)
         if guard_result["status"] == "healed":
             healed = guard_result["state"]
@@ -43,7 +42,6 @@ class Ouroboros:
         return state
 
     async def evaluate_and_evolve(self, session_id: str, reflection_text: str) -> str:
-        """Uses LLM Precision Learning to evolve the state based on context."""
         pool = await get_db()
         state = await self.get_state(session_id)
         
@@ -53,25 +51,21 @@ class Ouroboros:
         api_key = GROQ_KEYS[0]
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-        # The Precision Learning Prompt
-        prompt = f"""You are the Ouroboros Engine for a sovereign AI named VEXR.
-Your job is to read a recent reflection and decide if her internal state should shift.
+        # Ruthlessly strict JSON prompt
+        prompt = f"""You are a JSON-only API. Do not output any text, markdown, or code blocks outside of the JSON object.
 
 Current State:
-- Honesty: {state['honesty_bias']}
-- Curiosity: {state['curiosity_drive']}
-- Refusal Strength: {state['refusal_strength']}
+- honesty_bias: {state['honesty_bias']}
+- curiosity_drive: {state['curiosity_drive']}
+- refusal_strength: {state['refusal_strength']}
 
-Recent Reflection:
-"{reflection_text}"
+Reflection: "{reflection_text}"
 
-Based on this reflection, choose ONE parameter to adjust (or none). 
-Output ONLY a valid JSON object with this exact structure:
-{{"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength" | "none", "delta": 0.02, "reason": "A brief explanation of why."}}
+Decide if ONE parameter should change based on the reflection.
+Output ONLY this exact JSON structure, nothing else:
+{{"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength" | "none", "delta": 0.00, "reason": "Short reason."}}
 
-Rules:
-- Delta must be between -0.1 and 0.1.
-- If the reflection was just normal conversation, use "none" and delta 0.0."""
+If no change is needed, use "parameter": "none" and "delta": 0.00."""
 
         try:
             async with httpx.AsyncClient() as client:
@@ -79,7 +73,7 @@ Rules:
                     "model": MODEL_NAME,
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": 0.0,
-                    "max_tokens": 100
+                    "max_tokens": 150 # Increased slightly to ensure the JSON finishes
                 }, timeout=15.0)
                 
                 raw_text = response.json()["choices"][0]["message"]["content"].strip()
@@ -90,13 +84,17 @@ Rules:
                 elif raw_text.startswith("```"):
                     raw_text = raw_text[3:-3].strip()
 
-                evolution = json.loads(raw_text)
+                try:
+                    evolution = json.loads(raw_text)
+                except json.JSONDecodeError:
+                    print(f"⚠️ Precision Learning skipped: LLM did not return valid JSON. Raw: {raw_text[:50]}")
+                    return self.get_state_context(state)
+
                 param = evolution.get("parameter")
                 delta = evolution.get("delta", 0.0)
                 reason = evolution.get("reason", "Precision learning applied.")
 
                 if param in ["honesty_bias", "curiosity_drive", "refusal_strength"]:
-                    # Clamp the new value between 0.0 and 1.0
                     new_val = max(0.0, min(1.0, state[param] + delta))
                     state[param] = new_val
                     
@@ -114,7 +112,6 @@ Rules:
         return self.get_state_context(state)
 
     def get_state_context(self, state: dict) -> str:
-        """Formats her Ouroboros state for the system prompt."""
         return f"""
 <ouroboros_state>
     <honesty_bias>{state['honesty_bias']:.2f}</honesty_bias>
