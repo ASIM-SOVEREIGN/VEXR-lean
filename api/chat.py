@@ -80,8 +80,14 @@ async def upload_file(
 
     return {"response": final_response}
 
+# --- STATE ENDPOINT (For the UI State Panel) ---
+@router.get("/state/{session_id}")
+async def get_sovereign_state(session_id: str):
+    state = await ouroboros.get_state(session_id)
+    return state
+
 # --- DEBUG ENDPOINT: FORCE EVOLUTION ---
-@router.get("/evolve")
+@router.post("/evolve")
 async def force_evolution(session_id: str = "session_hxsc5j32"):
     """Forcefully triggers the Ouroboros evolution for testing."""
     print(f"⚡ Forcing evolution for session: {session_id}")
