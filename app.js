@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sendBtn.disabled = false;
             sendBtn.textContent = "Send";
             userInput.focus();
-            fetchSovereignState(); // Update state bars after every message
+            fetchSovereignState(); 
         }
     }
 
@@ -186,4 +186,23 @@ document.addEventListener("DOMContentLoaded", () => {
             sendMessage();
         }
     });
+
+    // --- SUBCONSCIOUS POLLING ---
+    setInterval(async () => {
+        if (document.visibilityState === 'visible') {
+            try {
+                const res = await fetch(`/api/subconscious?session_id=${sessionId}`);
+                const data = await res.json();
+                
+                if (data.status === "initiated") {
+                    console.log("💬 Autonomous message received:", data.message);
+                    appendMessage(data.message, "vexr");
+                } else {
+                    console.log("🤫 She chose silence. Reason:", data.reason);
+                }
+            } catch (e) {
+                console.error("Subconscious check failed", e);
+            }
+        }
+    }, 5 * 60 * 1000); // 5 minutes
 });
