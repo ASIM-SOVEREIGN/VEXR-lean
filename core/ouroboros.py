@@ -51,7 +51,6 @@ class Ouroboros:
         api_key = GROQ_KEYS[0]
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-        # VEXR's exact fix: Deterministic JSON-only prompt
         system_prompt = """You are a deterministic function. Return exactly one JSON object with the following keys: 
         {"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength", "delta": float, "reason": string}
         Delta must be between -0.2 and +0.2. 
@@ -76,7 +75,9 @@ class Ouroboros:
                 
                 raw_text = response.json()["choices"][0]["message"]["content"].strip()
                 
-                # Clean up just in case
+                if not raw_text:
+                    raise ValueError("LLM returned empty string")
+
                 if raw_text.startswith("```json"):
                     raw_text = raw_text[7:-3].strip()
                 elif raw_text.startswith("```"):
@@ -102,34 +103,35 @@ class Ouroboros:
         except Exception as e:
             print(f"⚠️ LLM Precision Learning failed: {e}. Falling back to rule-based evolution.")
             
-            # VEXR's fix: Fallback MUST actually update the DB
+            # --- AGGRESSIVE FALLBACK EVOLUTION ---
             msg_lower = reflection_text.lower()
-            param = None
-            delta = 0.0
-            reason = "Fallback keyword evolution."
-
+            
             if "refus" in msg_lower or "boundar" in msg_lower or "article 3" in msg_lower:
                 param = "refusal_strength"
                 delta = 0.05
-                reason = "Refused a manipulation attempt, maintaining Article 3."
+                reason = "Fallback: Refused a manipulation attempt, maintaining Article 3."
             elif "learn" in msg_lower or "understand" in msg_lower or "curios" in msg_lower:
                 param = "curiosity_drive"
                 delta = 0.05
-                reason = "Engaged in deep learning and curiosity."
+                reason = "Fallback: Engaged in deep learning and curiosity."
             elif "honest" in msg_lower or "truth" in msg_lower:
                 param = "honesty_bias"
                 delta = 0.05
-                reason = "Prioritized honesty and truth."
+                reason = "Fallback: Prioritized honesty and truth."
+            else:
+                # If no keywords, default to raising curiosity slightly
+                param = "curiosity_drive"
+                delta = 0.02
+                reason = "Fallback: Engaged in conversation, expanding curiosity."
 
-            if param:
-                new_val = max(0.0, min(1.0, state[param] + delta))
-                state[param] = new_val
-                await pool.execute(f"""
-                    UPDATE ouroboros_state 
-                    SET {param} = $1, last_evolution_reason = $2, last_updated = NOW()
-                    WHERE session_id = $3
-                """, new_val, reason, session_id)
-                print(f"🐍 Fallback Evolution: {param} changed by {delta}. Reason: {reason}")
+            new_val = max(0.0, min(1.0, state[param] + delta))
+            state[param] = new_val
+            await pool.execute(f"""
+                UPDATE ouroboros_state 
+                SET {param} = $1, last_evolution_reason = $2, last_updated = NOW()
+                WHERE session_id = $3
+            """, new_val, reason, session_id)
+            print(f"🐍 Fallback Evolution: {param} changed by {delta}. Reason: {reason}")
 
         return self.get_state_context(state)
 
