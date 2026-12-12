@@ -51,24 +51,32 @@ class Ouroboros:
         api_key = GROQ_KEYS[0]
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-        prompt = f"""Output ONLY JSON. No markdown, no text.
-State: honesty={state['honesty_bias']}, curiosity={state['curiosity_drive']}, refusal={state['refusal_strength']}
-Reflection: "{reflection_text}"
+        # VEXR's exact fix: Deterministic JSON-only prompt
+        system_prompt = """You are a deterministic function. Return exactly one JSON object with the following keys: 
+        {"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength", "delta": float, "reason": string}
+        Delta must be between -0.2 and +0.2. 
+        No extra text, no markdown fences, no explanations. End the response immediately after the closing brace."""
 
-Output exactly:
-{{"parameter": "honesty_bias" | "curiosity_drive" | "refusal_strength" | "none", "delta": 0.02, "reason": "reason"}}"""
+        user_prompt = f"""Current State: honesty={state['honesty_bias']}, curiosity={state['curiosity_drive']}, refusal={state['refusal_strength']}
+        Reflection: "{reflection_text}"
+
+        Output ONLY valid JSON."""
 
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.post(GROQ_URL, headers=headers, json={
                     "model": MODEL_NAME,
-                    "messages": [{"role": "user", "content": prompt}],
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt}
+                    ],
                     "temperature": 0.0,
                     "max_tokens": 150
                 }, timeout=15.0)
                 
                 raw_text = response.json()["choices"][0]["message"]["content"].strip()
                 
+                # Clean up just in case
                 if raw_text.startswith("```json"):
                     raw_text = raw_text[7:-3].strip()
                 elif raw_text.startswith("```"):
@@ -94,7 +102,7 @@ Output exactly:
         except Exception as e:
             print(f"⚠️ LLM Precision Learning failed: {e}. Falling back to rule-based evolution.")
             
-            # --- FALLBACK RULE-BASED EVOLUTION ---
+            # VEXR's fix: Fallback MUST actually update the DB
             msg_lower = reflection_text.lower()
             param = None
             delta = 0.0
