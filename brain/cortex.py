@@ -16,7 +16,7 @@ from brain.reflection import get_latest_reflection
 
 async def route_and_reason(session_id: str, user_message: str, history: list = None, facts: str = "") -> str:
     if not GROQ_KEYS:
-        return "System Error: No Groq API keys loaded."
+        return "System Error: No LLM available."
 
     reflection = await mirror.reflect(session_id, user_message)
     print(f"🪞 Mirror Reflection: {reflection['action'].upper()}")
@@ -94,15 +94,14 @@ async def route_and_reason(session_id: str, user_message: str, history: list = N
         messages.extend(history)
     messages.append({"role": "user", "content": user_message})
 
-    api_key = GROQ_KEYS[0]
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.1, "max_tokens": 800}
+    headers = {"Content-Type": "application/json"}
+    payload = {"model": MODEL_NAME, "messages": messages, "temperature": 0.7, "max_tokens": 1024}
 
     try:
         async with httpx.AsyncClient() as client:
-            response = await client.post(GROQ_URL, headers=headers, json=payload, timeout=30.0)
+            response = await client.post(GROQ_URL, headers=headers, json=payload, timeout=300.0)
             if response.status_code != 200:
-                return f"Groq API Error: {response.text}"
+                return f"Local LLM Error: {response.text}"
             
             final_response = response.json()["choices"][0]["message"]["content"]
             
