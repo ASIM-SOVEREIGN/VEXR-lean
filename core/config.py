@@ -1,10 +1,7 @@
-import os
+# We no longer need a list of API keys.
+# The local llama.cpp server runs without authentication.
+GROQ_KEYS = ["local_no_key_needed"] 
 
-GROQ_KEYS = []
-for i in range(1, 14):
-    key = os.environ.get(f"GROQ_API_KEY_{i}")
-    if key:
-        GROQ_KEYS.append(key)
-
-MODEL_NAME = "openai/gpt-oss-120b"
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+# We point to the local loopback address instead of Groq's API
+MODEL_NAME = "local-model" # llama.cpp ignores this, but the payload needs a string
+GROQ_URL = "http://127.0.0.1:8080/v1/chat/completions"
