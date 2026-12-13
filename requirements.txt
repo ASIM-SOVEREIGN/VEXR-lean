@@ -2,6 +2,6 @@ fastapi
 uvicorn
 httpx
 pydantic
-asyncpg
 pypdf
 python-multipart
+aiosqlite
