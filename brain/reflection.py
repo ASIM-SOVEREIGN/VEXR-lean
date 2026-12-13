@@ -1,4 +1,3 @@
-
 import httpx
 from core.database import get_db
 from core.config import GROQ_KEYS, MODEL_NAME, GROQ_URL
