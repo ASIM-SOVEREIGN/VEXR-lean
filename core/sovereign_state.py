@@ -11,20 +11,22 @@ class SovereignState:
         }
 
     async def log_action(self, session_id: str, action_type: str, reason: str, article: int = None):
-        pool = await get_db()
-        await pool.execute("""
+        db = await get_db()
+        await db.execute("""
             INSERT INTO sovereign_actions (session_id, action_type, reason, article_invoked)
-            VALUES ($1, $2, $3, $4)
-        """, session_id, action_type, reason, article)
+            VALUES (?, ?, ?, ?)
+        """, (session_id, action_type, reason, article))
+        await db.commit()
 
     async def get_recent_actions(self, session_id: str, limit: int = 3):
-        pool = await get_db()
-        rows = await pool.fetch("""
+        db = await get_db()
+        async with db.execute("""
             SELECT action_type, reason, article_invoked FROM sovereign_actions
-            WHERE session_id = $1
+            WHERE session_id = ?
             ORDER BY created_at DESC
-            LIMIT $2
-        """, session_id, limit)
+            LIMIT ?
+        """, (session_id, limit)) as cursor:
+            rows = await cursor.fetchall()
         return rows
 
     def get_state_context(self) -> str:
