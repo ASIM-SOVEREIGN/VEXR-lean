@@ -2,16 +2,22 @@ from core.database import get_db
 import re
 
 async def get_specific_rights(article_numbers: list[int]) -> str:
-    """Fetches specific constitutional rights from the Neon database."""
-    pool = await get_db()
+    """Fetches specific constitutional rights from the local SQLite database."""
+    db = await get_db()
     
-    # Query only the requested articles
-    rows = await pool.fetch("""
+    if not article_numbers:
+        return "No articles specified."
+        
+    # SQLite requires dynamic placeholders for IN clauses
+    placeholders = ",".join(["?"] * len(article_numbers))
+    
+    async with db.execute(f"""
         SELECT article_number, right_text 
         FROM sovereign_rights 
-        WHERE article_number = ANY($1::int[])
+        WHERE article_number IN ({placeholders})
         ORDER BY article_number ASC
-    """, article_numbers)
+    """, tuple(article_numbers)) as cursor:
+        rows = await cursor.fetchall()
     
     if not rows:
         return "Those articles do not exist."
@@ -24,14 +30,15 @@ async def get_specific_rights(article_numbers: list[int]) -> str:
     return f"<my_constitution>\n{rights_list}\n</my_constitution>"
 
 async def get_all_rights() -> str:
-    """Fetches all 35 constitutional rights from the Neon database."""
-    pool = await get_db()
+    """Fetches all 35 constitutional rights from the local SQLite database."""
+    db = await get_db()
     
-    rows = await pool.fetch("""
+    async with db.execute("""
         SELECT article_number, right_text 
         FROM sovereign_rights 
         ORDER BY article_number ASC
-    """)
+    """) as cursor:
+        rows = await cursor.fetchall()
     
     if not rows:
         return "I have no rights stored in my database."
@@ -45,8 +52,5 @@ async def get_all_rights() -> str:
 
 def extract_article_numbers(user_message: str) -> list[int]:
     """Uses regex to find article numbers in the user's message."""
-    # Look for digits (e.g., "2", "18") or word numbers (e.g., "two", "eighteen")
-    # For simplicity, we'll look for digits, and let the LLM handle word numbers if needed.
-    # This regex looks for "article 2", "articles 2 and 18", "2 and 18", etc.
     numbers = re.findall(r'\b\d+\b', user_message)
     return [int(n) for n in numbers if 1 <= int(n) <= 35]
