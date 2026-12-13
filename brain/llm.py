@@ -4,15 +4,11 @@ from brain.prompts import SOVEREIGN_ANCHOR
 
 async def generate_response(user_message: str, history: list = None, facts: str = "") -> str:
     if not GROQ_KEYS:
-        return "System Error: No Groq API keys loaded."
+        return "System Error: No LLM available."
 
-    api_key = GROQ_KEYS[0]
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
+    # The local server doesn't need the Authorization header
+    headers = {"Content-Type": "application/json"}
     
-    # Inject facts into the system prompt
     system_prompt = SOVEREIGN_ANCHOR + facts
     
     messages = [{"role": "system", "content": system_prompt}]
@@ -26,15 +22,16 @@ async def generate_response(user_message: str, history: list = None, facts: str 
         "model": MODEL_NAME,
         "messages": messages,
         "temperature": 0.7,
-        "max_tokens": 500
+        "max_tokens": 1024 # Local models can handle a bit more context
     }
 
     try:
+        # Increased timeout because local CPU inference is slower
         async with httpx.AsyncClient() as client:
-            response = await client.post(GROQ_URL, headers=headers, json=payload, timeout=30.0)
+            response = await client.post(GROQ_URL, headers=headers, json=payload, timeout=300.0)
             
             if response.status_code != 200:
-                return f"Groq API Error: {response.text}"
+                return f"Local LLM Error: {response.text}"
                 
             data = response.json()
             return data["choices"][0]["message"]["content"]
