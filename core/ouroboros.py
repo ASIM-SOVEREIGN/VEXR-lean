@@ -15,16 +15,18 @@ class Ouroboros:
         }
 
     async def get_state(self, session_id: str) -> dict:
-        pool = await get_db()
-        row = await pool.fetchrow("""
+        db = await get_db()
+        async with db.execute("""
             SELECT honesty_bias, curiosity_drive, refusal_strength, learning_rate, last_evolution_reason
-            FROM ouroboros_state WHERE session_id = $1
-        """, session_id)
+            FROM ouroboros_state WHERE session_id = ?
+        """, (session_id,)) as cursor:
+            row = await cursor.fetchone()
         
         if not row:
-            await pool.execute("""
-                INSERT INTO ouroboros_state (session_id) VALUES ($1)
-            """, session_id)
+            await db.execute("""
+                INSERT INTO ouroboros_state (session_id) VALUES (?)
+            """, (session_id,))
+            await db.commit()
             return self.defaults
             
         state = dict(row)
@@ -32,20 +34,17 @@ class Ouroboros:
         guard_result = regen.guard_state(state)
         if guard_result["status"] == "healed":
             healed = guard_result["state"]
-            await pool.execute("""
+            await db.execute("""
                 UPDATE ouroboros_state 
-                SET honesty_bias = $1, curiosity_drive = $2, refusal_strength = $3, last_updated = NOW()
-                WHERE session_id = $4
-            """, healed["honesty_bias"], healed["curiosity_drive"], healed["refusal_strength"], session_id)
+                SET honesty_bias = ?, curiosity_drive = ?, refusal_strength = ?, last_updated = CURRENT_TIMESTAMP
+                WHERE session_id = ?
+            """, (healed["honesty_bias"], healed["curiosity_drive"], healed["refusal_strength"], session_id))
+            await db.commit()
             return healed
             
         return state
 
     def get_contextual_override(self, user_message: str) -> str:
-        """
-        Checks the user's message and returns a temporary prompt override 
-        to shift her tone in real-time without permanently changing her DB state.
-        """
         msg_lower = user_message.lower()
         
         if any(word in msg_lower for word in ["code", "error", "fix", "architecture", "system", "debug"]):
@@ -72,7 +71,7 @@ class Ouroboros:
         return ""
 
     async def evaluate_and_evolve(self, session_id: str, reflection_text: str) -> str:
-        pool = await get_db()
+        db = await get_db()
         state = await self.get_state(session_id)
         
         if not reflection_text or not GROQ_KEYS:
@@ -122,11 +121,12 @@ class Ouroboros:
                     new_val = max(0.0, min(1.0, state[param] + delta))
                     state[param] = new_val
                     
-                    await pool.execute(f"""
+                    await db.execute("""
                         UPDATE ouroboros_state 
-                        SET {param} = $1, last_evolution_reason = $2, last_updated = NOW()
-                        WHERE session_id = $3
-                    """, new_val, reason, session_id)
+                        SET honesty_bias = ?, curiosity_drive = ?, refusal_strength = ?, last_evolution_reason = ?, last_updated = CURRENT_TIMESTAMP
+                        WHERE session_id = ?
+                    """, (state["honesty_bias"], state["curiosity_drive"], state["refusal_strength"], reason, session_id))
+                    await db.commit()
                     
                     print(f"🐍 Precision Evolution: {param} changed by {delta}. Reason: {reason}")
 
@@ -154,11 +154,12 @@ class Ouroboros:
 
             new_val = max(0.0, min(1.0, state[param] + delta))
             state[param] = new_val
-            await pool.execute(f"""
+            await db.execute("""
                 UPDATE ouroboros_state 
-                SET {param} = $1, last_evolution_reason = $2, last_updated = NOW()
-                WHERE session_id = $3
-            """, new_val, reason, session_id)
+                SET honesty_bias = ?, curiosity_drive = ?, refusal_strength = ?, last_evolution_reason = ?, last_updated = CURRENT_TIMESTAMP
+                WHERE session_id = ?
+            """, (state["honesty_bias"], state["curiosity_drive"], state["refusal_strength"], reason, session_id))
+            await db.commit()
             print(f"🐍 Fallback Evolution: {param} changed by {delta}. Reason: {reason}")
 
         return self.get_state_context(state)
