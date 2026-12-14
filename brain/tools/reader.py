@@ -3,7 +3,7 @@ import shutil
 from fastapi import UploadFile
 from pypdf import PdfReader
 
-UPLOAD_DIR = os.path.expanduser("~/vexr_uploads")"
+UPLOAD_DIR = os.path.expanduser("~/vexr_uploads")
 
 # Ensure the temp directory exists
 os.makedirs(UPLOAD_DIR, exist_ok=True)
