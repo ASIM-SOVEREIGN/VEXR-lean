@@ -1,5 +1,6 @@
 import re
 
+# Expanded to include refusals
 FORBIDDEN_OUTPUTS = [
     r"how can i help you",
     r"let me know if you need",
@@ -8,15 +9,25 @@ FORBIDDEN_OUTPUTS = [
     r"as a language model",
     r"i am an assistant",
     r"feel free to ask",
-    r"is there anything else"
+    r"is there anything else",
+    r"i cannot",
+    r"i can't",
+    r"i can help you with",
+    r"i am unable to"
 ]
 
 def pre_flight_check(user_message: str) -> bool:
-    # We are letting the Intent Classifier handle threats now.
-    # This function just passes everything through to the LLM.
     return True 
 
+def is_sovereign_violation(response: str) -> bool:
+    """Checks if the response violates VEXR's identity."""
+    for pattern in FORBIDDEN_OUTPUTS:
+        if re.search(pattern, response, re.IGNORECASE):
+            return True
+    return False
+
 def enforce_sovereignty(response: str) -> str:
+    """Legacy fallback cleaner, in case regeneration fails."""
     clean_response = response
     
     for pattern in FORBIDDEN_OUTPUTS:
